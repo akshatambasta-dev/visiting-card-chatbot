@@ -1,7 +1,22 @@
 services:
   - type: web
     name: visiting-card-chatbot
-    env: static
-    buildCommand: ""
-    staticPublishPath: .
+    env: node
+    buildCommand: npm install
+    startCommand: npm start
     pullRequestPreviewsEnabled: true
+    envVars:
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_SECURE
+        value: "true"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_TO
+        value: "ceo4wisdom@gmail.com"

@@ -768,6 +768,40 @@
   background: rgba(45, 106, 79, 0.08);
 }
 
+.buddhi-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.buddhi-booking-primary:disabled,
+.buddhi-booking-secondary-row .buddhi-action-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.buddhi-booking-feedback {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm, 6px);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.buddhi-booking-feedback.is-error {
+  border: 1px solid rgba(180, 35, 24, 0.25);
+  background: rgba(180, 35, 24, 0.06);
+  color: var(--error, #B42318);
+}
+
+.buddhi-booking-feedback a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .buddhi-booking-confirm {
   padding: 10px 12px;
   border: 1px solid rgba(45, 106, 79, 0.32);

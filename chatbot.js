@@ -1477,32 +1477,46 @@
           <span class="buddhi-field-error" data-error="challenge" hidden></span>
         </div>
         <div class="buddhi-field-group">
+          <label for="${uid}-email">Email (optional)</label>
+          <input id="${uid}-email" type="email" class="buddhi-field-input" data-field="email" placeholder="you@company.com" autocomplete="email" />
+          <span class="buddhi-field-error" data-error="email" hidden></span>
+        </div>
+        <div class="buddhi-field-group">
           <label for="${uid}-phone">Phone or WhatsApp</label>
           <input id="${uid}-phone" type="tel" class="buddhi-field-input" data-field="phone" placeholder="+91 98765 43210" autocomplete="tel" />
           <span class="buddhi-field-error" data-error="phone" hidden></span>
+        </div>
+        <div class="buddhi-hp" aria-hidden="true">
+          <input type="text" data-field="website" tabindex="-1" autocomplete="off" />
         </div>
         <button type="button" class="buddhi-booking-primary" data-action="whatsapp">
           ${ICONS.message}<span>Send on WhatsApp</span>
         </button>
         <div class="buddhi-booking-secondary-row">
-          <a class="buddhi-action-btn" data-action="email" href="mailto:${EMAIL_ADDRESS}?subject=${encodeURIComponent('Initial \u20B9501 Session Request')}">
-            ${ICONS.mail}<span>Email instead</span>
-          </a>
+          <button type="button" class="buddhi-action-btn" data-action="send-email">
+            ${ICONS.mail}<span>Send email</span>
+          </button>
           <button type="button" class="buddhi-action-btn" data-action="copy">
             ${ICONS.copy}<span>Copy message</span>
           </button>
         </div>
+        <div class="buddhi-booking-feedback" data-feedback role="status" aria-live="polite" hidden></div>
       `;
 
       const nameInput = card.querySelector('[data-field="name"]');
       const challengeInput = card.querySelector('[data-field="challenge"]');
+      const emailInput = card.querySelector('[data-field="email"]');
       const phoneInput = card.querySelector('[data-field="phone"]');
+      const websiteInput = card.querySelector('[data-field="website"]');
       const nameErr = card.querySelector('[data-error="name"]');
       const challengeErr = card.querySelector('[data-error="challenge"]');
+      const emailErr = card.querySelector('[data-error="email"]');
       const phoneErr = card.querySelector('[data-error="phone"]');
       const waBtn = card.querySelector('[data-action="whatsapp"]');
-      const emailLink = card.querySelector('[data-action="email"]');
+      const sendEmailBtn = card.querySelector('[data-action="send-email"]');
       const copyBtn = card.querySelector('[data-action="copy"]');
+      const feedbackEl = card.querySelector('[data-feedback]');
+      const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
       if (prefillChallenge) {
         challengeInput.value = prefillChallenge;
@@ -1511,15 +1525,13 @@
       const buildDraft = () => {
         const name = nameInput.value.trim();
         const challenge = challengeInput.value.trim();
+        const email = emailInput.value.trim();
         const phone = phoneInput.value.trim();
-        const body = `Hello Deepak ji, I am ${name || '[Your Name]'}. My challenge: ${challenge || '[Your Challenge]'}. Phone/WhatsApp: ${phone || '[Your Phone]'}. I would like to book the initial Rs 501/- 1-on-1 session.`;
-        return { name, challenge, phone, body };
-      };
-
-      const syncMailto = () => {
-        const draft = buildDraft();
-        const subject = `Initial \u20B9501 Session Request${draft.name ? ` - ${draft.name}` : ''}`;
-        emailLink.href = `mailto:${EMAIL_ADDRESS}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(draft.body)}`;
+        const website = websiteInput ? websiteInput.value : '';
+        const body = `Hello Deepak ji, I am ${name || '[Your Name]'}. My challenge: ${challenge || '[Your Challenge]'}.${email ? ` Email: ${email}.` : ''} Phone/WhatsApp: ${phone || '[Your Phone]'}. I would like to book the initial Rs 501/- 1-on-1 session.`;
+        const subject = `Initial \u20B9501 Session Request${name ? ` - ${name}` : ''}`;
+        const mailtoHref = `mailto:${EMAIL_ADDRESS}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        return { name, challenge, email, phone, website, body, mailtoHref };
       };
 
       const clearFieldError = (input, errEl) => {
@@ -1539,7 +1551,7 @@
       const validate = () => {
         let valid = true;
         let firstInvalid = null;
-        const { name, challenge, phone } = buildDraft();
+        const { name, challenge, email, phone } = buildDraft();
 
         if (name.length < 2) {
           setFieldError(nameInput, nameErr, 'Enter your name.');
@@ -1555,6 +1567,14 @@
           if (!firstInvalid) firstInvalid = challengeInput;
         } else {
           clearFieldError(challengeInput, challengeErr);
+        }
+
+        if (email && !emailRe.test(email)) {
+          setFieldError(emailInput, emailErr, 'Enter a valid email address.');
+          valid = false;
+          if (!firstInvalid) firstInvalid = emailInput;
+        } else {
+          clearFieldError(emailInput, emailErr);
         }
 
         const digits = phone.replace(/\D/g, '');
@@ -1574,18 +1594,23 @@
         return valid;
       };
 
+      const showFeedback = (kind, html) => {
+        feedbackEl.className = `buddhi-booking-feedback is-${kind}`;
+        feedbackEl.innerHTML = html;
+        feedbackEl.hidden = false;
+      };
+
       [
         [nameInput, nameErr],
         [challengeInput, challengeErr],
+        [emailInput, emailErr],
         [phoneInput, phoneErr]
       ].forEach(([input, errEl]) => {
         input.addEventListener('input', () => {
           clearFieldError(input, errEl);
-          syncMailto();
+          if (!feedbackEl.hidden) feedbackEl.hidden = true;
         });
       });
-
-      syncMailto();
 
       waBtn.addEventListener('click', () => {
         if (!validate()) return;
@@ -1600,12 +1625,66 @@
           <p>Your inquiry for the \u20B9501/- session opened in a new tab. If it did not open, use the links below.</p>
           <div class="buddhi-booking-secondary-row">
             <a class="buddhi-action-btn is-primary" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">${ICONS.message}<span>Open WhatsApp</span></a>
-            <a class="buddhi-action-btn" href="${escapeHtml(emailLink.href)}">${ICONS.mail}<span>Email</span></a>
+            <a class="buddhi-action-btn" href="${escapeHtml(draft.mailtoHref)}">${ICONS.mail}<span>Email</span></a>
           </div>
         `;
         card.innerHTML = '';
         card.appendChild(confirm);
         this.scrollToBottom();
+      });
+
+      sendEmailBtn.addEventListener('click', async () => {
+        if (!validate()) return;
+        const draft = buildDraft();
+        const waUrl = `${WHATSAPP_BASE}?text=${encodeURIComponent(draft.body)}`;
+        feedbackEl.hidden = true;
+        sendEmailBtn.disabled = true;
+        waBtn.disabled = true;
+        sendEmailBtn.innerHTML = '<span>Sending...</span>';
+
+        try {
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: draft.name,
+              email: draft.email,
+              phone: draft.phone,
+              challenge: draft.challenge,
+              website: draft.website,
+              source: 'buddhi-chatbot'
+            })
+          });
+          const payload = await res.json().catch(() => ({}));
+          if (res.ok && payload.ok) {
+            const confirm = document.createElement('div');
+            confirm.className = 'buddhi-booking-confirm';
+            confirm.innerHTML = `
+              <div class="buddhi-booking-confirm-title">${ICONS.check}<span>Email sent</span></div>
+              <p>Your inquiry for the \u20B9501/- session has been sent to Deepak Jain\u2019s office.</p>
+              <div class="buddhi-booking-secondary-row">
+                <a class="buddhi-action-btn" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">${ICONS.message}<span>Also message on WhatsApp</span></a>
+              </div>
+            `;
+            card.innerHTML = '';
+            card.appendChild(confirm);
+            this.scrollToBottom();
+            return;
+          }
+          showFeedback(
+            'error',
+            `Server email is unavailable right now. You can <a href="${escapeHtml(draft.mailtoHref)}">open your email app</a> or send on WhatsApp.`
+          );
+        } catch {
+          showFeedback(
+            'error',
+            `Server email is not configured yet. You can <a href="${escapeHtml(draft.mailtoHref)}">open your email app</a> or send on WhatsApp.`
+          );
+        } finally {
+          sendEmailBtn.disabled = false;
+          waBtn.disabled = false;
+          sendEmailBtn.innerHTML = `${ICONS.mail}<span>Send email</span>`;
+        }
       });
 
       copyBtn.addEventListener('click', async () => {

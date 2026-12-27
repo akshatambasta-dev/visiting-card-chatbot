@@ -1,17 +1,26 @@
 {
   "name": "visiting-card-chatbot",
   "version": "1.0.0",
-  "description": "Deepak Jain Visiting Card with Buddhi AI Chatbot",
-  "main": "index.html",
+  "description": "Deepak Jain Visiting Card with Buddhi AI Chatbot and SMTP contact backend",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
-    "start": "npx -y serve -s . -l 3000"
+    "start": "node server.js",
+    "dev": "node --watch server.js"
   },
   "keywords": [
     "deepak-jain",
     "buddhi-framework",
     "visiting-card",
-    "chatbot"
+    "chatbot",
+    "smtp"
   ],
   "author": "Akshat Ambasta",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "nodemailer": "^11.4.1"
+  }
 }

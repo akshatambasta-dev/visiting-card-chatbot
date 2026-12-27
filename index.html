@@ -436,42 +436,88 @@
         <p class="vcf-status" data-vcf-status role="status" aria-live="polite"></p>
       </div>
 
-      <div class="contact-list">
-        <a class="contact-row" href="https://wa.me/918591250348?text=Hello%20Deepak%20ji%2C%20I%20would%20like%20to%20schedule%20a%20consultation." target="_blank" rel="noopener noreferrer">
-          <span class="contact-label">WhatsApp</span>
-          <span class="contact-value">+91 85912 50348
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M7 17L17 7M8 7h9v9"/>
-            </svg>
-          </span>
-        </a>
+      <div class="contact-right">
+        <div class="contact-list">
+          <a class="contact-row" href="https://wa.me/918591250348?text=Hello%20Deepak%20ji%2C%20I%20would%20like%20to%20schedule%20a%20consultation." target="_blank" rel="noopener noreferrer">
+            <span class="contact-label">WhatsApp</span>
+            <span class="contact-value">+91 85912 50348
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 17L17 7M8 7h9v9"/>
+              </svg>
+            </span>
+          </a>
 
-        <a class="contact-row" href="https://wa.me/c/918591250348" target="_blank" rel="noopener noreferrer">
-          <span class="contact-label">Service catalogue</span>
-          <span class="contact-value">WhatsApp catalogue
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M7 17L17 7M8 7h9v9"/>
-            </svg>
-          </span>
-        </a>
+          <a class="contact-row" href="https://wa.me/c/918591250348" target="_blank" rel="noopener noreferrer">
+            <span class="contact-label">Service catalogue</span>
+            <span class="contact-value">WhatsApp catalogue
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 17L17 7M8 7h9v9"/>
+              </svg>
+            </span>
+          </a>
 
-        <a class="contact-row" href="mailto:ceo4wisdom@gmail.com?subject=Consulting%20Inquiry%20via%20Buddhi">
-          <span class="contact-label">Email</span>
-          <span class="contact-value">ceo4wisdom@gmail.com
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M7 17L17 7M8 7h9v9"/>
-            </svg>
-          </span>
-        </a>
+          <a class="contact-row" href="mailto:ceo4wisdom@gmail.com?subject=Consulting%20Inquiry%20via%20Buddhi">
+            <span class="contact-label">Email</span>
+            <span class="contact-value">ceo4wisdom@gmail.com
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 17L17 7M8 7h9v9"/>
+              </svg>
+            </span>
+          </a>
 
-        <a class="contact-row" href="https://www.linkedin.com/in/deepak-jain-19b04a25b" target="_blank" rel="noopener noreferrer">
-          <span class="contact-label">LinkedIn</span>
-          <span class="contact-value">Deepak Jain
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M7 17L17 7M8 7h9v9"/>
-            </svg>
-          </span>
-        </a>
+          <a class="contact-row" href="https://www.linkedin.com/in/deepak-jain-19b04a25b" target="_blank" rel="noopener noreferrer">
+            <span class="contact-label">LinkedIn</span>
+            <span class="contact-value">Deepak Jain
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 17L17 7M8 7h9v9"/>
+              </svg>
+            </span>
+          </a>
+        </div>
+
+        <form class="inquiry-form" id="contact-inquiry-form" novalidate>
+          <div class="inquiry-head">
+            <h3>Send a note</h3>
+            <p>Delivered straight to Deepak Jain's office.</p>
+          </div>
+
+          <div class="inquiry-hp" aria-hidden="true">
+            <label for="inq-website">Website</label>
+            <input id="inq-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="inquiry-field">
+            <label for="inq-name">Name</label>
+            <input id="inq-name" name="name" type="text" placeholder="Your full name" autocomplete="name" required>
+            <span class="inquiry-error" data-error="name" hidden></span>
+          </div>
+
+          <div class="inquiry-row">
+            <div class="inquiry-field">
+              <label for="inq-email">Email</label>
+              <input id="inq-email" name="email" type="email" placeholder="you@company.com" autocomplete="email">
+              <span class="inquiry-error" data-error="email" hidden></span>
+            </div>
+            <div class="inquiry-field">
+              <label for="inq-phone">Phone / WhatsApp</label>
+              <input id="inq-phone" name="phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel">
+              <span class="inquiry-error" data-error="phone" hidden></span>
+            </div>
+          </div>
+
+          <div class="inquiry-field">
+            <label for="inq-challenge">How can Deepak help?</label>
+            <textarea id="inq-challenge" name="challenge" rows="3" placeholder="Briefly describe your challenge or question" required></textarea>
+            <span class="inquiry-error" data-error="challenge" hidden></span>
+          </div>
+
+          <div class="inquiry-actions">
+            <button class="btn btn-primary" type="submit" id="inq-submit">Send inquiry</button>
+            <span class="inquiry-hint">Include email or phone so we can reply.</span>
+          </div>
+
+          <div class="inquiry-status" id="inq-status" role="status" aria-live="polite" hidden></div>
+        </form>
       </div>
     </div>
   </section>
@@ -583,6 +629,142 @@
   saveVcfBtns.forEach(function (btn) {
     btn.addEventListener('click', downloadVCard);
   });
+
+  // Inline SMTP contact inquiry form
+  var inquiryForm = document.getElementById('contact-inquiry-form');
+  if (inquiryForm) {
+    var nameInput = document.getElementById('inq-name');
+    var emailInput = document.getElementById('inq-email');
+    var phoneInput = document.getElementById('inq-phone');
+    var challengeInput = document.getElementById('inq-challenge');
+    var websiteInput = document.getElementById('inq-website');
+    var submitBtn = document.getElementById('inq-submit');
+    var statusEl = document.getElementById('inq-status');
+    var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    function setErr(input, key, msg) {
+      var err = inquiryForm.querySelector('[data-error="' + key + '"]');
+      if (err) {
+        err.textContent = msg;
+        err.hidden = !msg;
+      }
+      if (input) {
+        input.classList.toggle('is-error', Boolean(msg));
+        if (msg) input.setAttribute('aria-invalid', 'true');
+        else input.removeAttribute('aria-invalid');
+      }
+    }
+
+    function showStatus(kind, html) {
+      if (!statusEl) return;
+      statusEl.className = 'inquiry-status is-' + kind;
+      statusEl.innerHTML = html;
+      statusEl.hidden = false;
+    }
+
+    function clearAllErrors() {
+      setErr(nameInput, 'name', '');
+      setErr(emailInput, 'email', '');
+      setErr(phoneInput, 'phone', '');
+      setErr(challengeInput, 'challenge', '');
+    }
+
+    [
+      [nameInput, 'name'],
+      [emailInput, 'email'],
+      [phoneInput, 'phone'],
+      [challengeInput, 'challenge']
+    ].forEach(function (pair) {
+      pair[0].addEventListener('input', function () {
+        setErr(pair[0], pair[1], '');
+        if (statusEl && !statusEl.hidden) statusEl.hidden = true;
+      });
+    });
+
+    inquiryForm.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      clearAllErrors();
+      if (statusEl) statusEl.hidden = true;
+
+      var name = nameInput.value.trim();
+      var email = emailInput.value.trim();
+      var phone = phoneInput.value.trim();
+      var challenge = challengeInput.value.trim();
+      var website = websiteInput ? websiteInput.value : '';
+      var firstInvalid = null;
+
+      if (name.length < 2) {
+        setErr(nameInput, 'name', 'Enter your name.');
+        firstInvalid = firstInvalid || nameInput;
+      }
+      if (!email && !phone) {
+        setErr(emailInput, 'email', 'Enter an email or phone number.');
+        firstInvalid = firstInvalid || emailInput;
+      } else {
+        if (email && !emailRe.test(email)) {
+          setErr(emailInput, 'email', 'Enter a valid email address.');
+          firstInvalid = firstInvalid || emailInput;
+        }
+        if (phone) {
+          var digits = phone.replace(/\D/g, '');
+          if (digits.length < 7 || digits.length > 15) {
+            setErr(phoneInput, 'phone', 'Enter a valid phone number.');
+            firstInvalid = firstInvalid || phoneInput;
+          }
+        }
+      }
+      if (challenge.length < 3) {
+        setErr(challengeInput, 'challenge', 'Describe your inquiry briefly.');
+        firstInvalid = firstInvalid || challengeInput;
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+
+      var originalLabel = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+
+      var mailtoHref = 'mailto:ceo4wisdom@gmail.com?subject=' +
+        encodeURIComponent('Consulting Inquiry - ' + name) +
+        '&body=' + encodeURIComponent('Name: ' + name + (email ? '\nEmail: ' + email : '') + (phone ? '\nPhone: ' + phone : '') + '\n\n' + challenge);
+
+      try {
+        var res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: name,
+            email: email,
+            phone: phone,
+            challenge: challenge,
+            website: website,
+            source: 'contact-form'
+          })
+        });
+        var payload = await res.json().catch(function () { return {}; });
+        if (res.ok && payload.ok) {
+          inquiryForm.reset();
+          showStatus('success', "Sent to Deepak Jain's office. We will respond shortly.");
+        } else if (res.status === 400 && payload.field && payload.error) {
+          var targetKey = payload.field === 'contact' ? 'email' : payload.field;
+          var targetInput = inquiryForm.querySelector('[name="' + targetKey + '"]');
+          setErr(targetInput, targetKey, payload.error);
+          if (targetInput) targetInput.focus();
+        } else {
+          var fallbackMsg = payload.error || 'Could not send right now.';
+          showStatus('error', fallbackMsg + ' You can <a href="' + mailtoHref + '">open your email app</a> instead.');
+        }
+      } catch (err) {
+        showStatus('error', 'Server email is unavailable right now. You can <a href="' + mailtoHref + '">open your email app</a> instead.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalLabel;
+      }
+    });
+  }
 
   // Calm IntersectionObserver reveal (respects reduced motion)
   var revealEls = document.querySelectorAll('.reveal');
