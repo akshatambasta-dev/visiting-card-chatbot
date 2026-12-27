@@ -1,283 +1,197 @@
 /* =========================================================
-   BUDDHI AI CHATBOT WIDGET - DEEPAK JAIN CONSULTING
-   Advanced AI Advisor: Avatar "Buddhi", Proactive Welcome,
-   Dynamic Chips, Voice Synthesis & In-Chat Booking Wizard
+   BUDDHI ASSISTANT WIDGET — DEEPAK JAIN
+   Editorial warm-paper aesthetic aligned with styles.css
    ========================================================= */
 
+/* Scoped reset for widget internals */
+#buddhi-chat-launcher,
+#buddhi-chat-window,
+#buddhi-chat-launcher *,
+#buddhi-chat-window * {
+  box-sizing: border-box;
+}
+
 /* ---------------------------------------------------------
-   1. Proactive Welcome Toast (Floating Callout)
+   1. Editorial Typographic Monogram Badge
    --------------------------------------------------------- */
-#buddhi-welcome-toast {
-  position: fixed;
-  bottom: 96px;
-  right: 24px;
-  max-width: 320px;
-  background: var(--surface, #FFFCF5);
-  border: 1.5px solid var(--gold-500, #C79B44);
-  border-radius: 14px;
-  box-shadow: 0 12px 32px rgba(15, 29, 51, 0.22), 0 2px 6px rgba(0, 0, 0, 0.08);
-  padding: 12px 14px;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  z-index: 9997;
-  font-family: var(--font-body, 'Karla', sans-serif);
-  opacity: 0;
-  transform: translateY(16px) scale(0.95);
-  pointer-events: none;
-  visibility: hidden;
-  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s;
-}
-
-#buddhi-welcome-toast.is-visible {
-  opacity: 1 !important;
-  transform: translateY(0) scale(1) !important;
-  pointer-events: auto !important;
-  visibility: visible !important;
-  display: flex !important;
-}
-
-#buddhi-welcome-toast.is-hidden {
-  display: none !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-  transform: translateY(12px) scale(0.95) !important;
-}
-
-.toast-avatar-box {
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
+.buddhi-monogram {
   position: relative;
-}
-
-.toast-avatar-box svg {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  display: block;
-}
-
-.toast-online-dot {
-  position: absolute;
-  bottom: 1px;
-  right: 1px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #22c55e;
-  border: 2px solid var(--surface, #FFFCF5);
-}
-
-.toast-content {
-  flex: 1;
-}
-
-.toast-header-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 2px;
-}
-
-.toast-name {
-  font-family: var(--font-display, 'Fraunces', serif);
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--text, #201C16);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.toast-badge {
-  font-size: 0.65rem;
-  font-family: var(--font-body, 'Karla', sans-serif);
-  background: rgba(199, 155, 68, 0.2);
-  color: var(--accent-strong, #8C3D2E);
-  padding: 1px 6px;
-  border-radius: 10px;
-  font-weight: 700;
-}
-
-.toast-close-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-soft, #4D473C);
-  cursor: pointer;
-  font-size: 1.15rem;
-  line-height: 1;
-  padding: 4px 8px;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  z-index: 10;
-  transition: all 0.15s ease;
-}
-
-.toast-close-btn:hover {
-  background: rgba(140, 61, 46, 0.14);
-  color: var(--accent-strong, #8C3D2E);
-}
-
-.toast-body {
-  font-size: 0.82rem;
-  line-height: 1.4;
-  color: var(--text-soft, #4D473C);
-  margin: 0 0 8px;
-}
-
-.toast-action-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 6px 12px;
-  background: var(--navy-900, #0F1D33);
-  color: var(--gold-300, #E4C784);
-  border: 1px solid var(--gold-500, #C79B44);
-  border-radius: 6px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.15s ease;
+  justify-content: center;
+  border-radius: var(--radius-pill, 999px);
+  flex-shrink: 0;
+  background: var(--ink, #1C1917);
+  color: var(--surface, #FAF8F3);
+  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  user-select: none;
 }
 
-.toast-action-btn:hover {
-  background: var(--navy-800, #152B49);
-  color: #FFFFFF;
-  transform: translateY(-1px);
+.buddhi-launcher-avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 1.05rem;
+}
+
+.buddhi-header-avatar {
+  width: 38px;
+  height: 38px;
+  font-size: 1.2rem;
+  background: var(--accent, #9E3E26);
+  color: #FAF8F3;
+  border: 1px solid rgba(250, 248, 243, 0.16);
+}
+
+.buddhi-msg-avatar {
+  width: 28px;
+  height: 28px;
+  margin-top: 2px;
+  font-size: 0.9rem;
 }
 
 /* ---------------------------------------------------------
-   2. Floating Launcher Button
+   2. Bottom-Right Pill Launcher
    --------------------------------------------------------- */
 #buddhi-chat-launcher {
   position: fixed;
-  bottom: 24px;
   right: 24px;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: var(--navy-900, #0F1D33);
-  border: 2.5px solid var(--gold-500, #C79B44);
-  color: var(--gold-300, #E4C784);
-  box-shadow: 0 8px 24px rgba(15, 29, 51, 0.32), 0 0 0 1px rgba(199, 155, 68, 0.25);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
+  bottom: max(22px, env(safe-area-inset-bottom));
   z-index: 9999;
-  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
-  outline: none;
-  padding: 0;
-  overflow: visible;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 16px 6px 6px;
+  border: 1px solid var(--rule, #DCD4C6);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface, #FAF8F3);
+  color: var(--ink, #1C1917);
+  font-family: var(--font-sans, 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  box-shadow: var(--shadow-md, 0 10px 28px rgba(28, 25, 23, 0.10));
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 180ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    box-shadow 180ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    background-color 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    border-color 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    color 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
-#buddhi-chat-launcher:hover {
-  transform: scale(1.08) translateY(-2px);
-  box-shadow: 0 12px 30px rgba(15, 29, 51, 0.42), 0 0 0 3px rgba(199, 155, 68, 0.4);
+#buddhi-chat-launcher:focus-visible {
+  outline: 2px solid var(--accent, #9E3E26);
+  outline-offset: 2px;
 }
 
 #buddhi-chat-launcher:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
-.launcher-avatar-svg {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  display: block;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+.buddhi-launcher-avatar-wrap {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
 }
 
-.launcher-close-icon {
+.buddhi-status-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--success, #2D6A4F);
+  border: 2px solid var(--surface, #FAF8F3);
+}
+
+.buddhi-launcher-close-badge {
   display: none;
-  font-size: 26px;
-  line-height: 1;
-  color: var(--ivory, #F7F1E4);
-}
-
-#buddhi-chat-launcher.is-active .launcher-avatar-svg {
-  display: none;
-}
-#buddhi-chat-launcher.is-active .launcher-close-icon {
-  display: flex;
+  width: 34px;
+  height: 34px;
   align-items: center;
   justify-content: center;
+  border-radius: var(--radius-pill, 999px);
+  background: rgba(250, 248, 243, 0.14);
+  color: var(--surface, #FAF8F3);
+  flex-shrink: 0;
 }
 
-.chat-badge-pulse {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  width: 14px;
-  height: 14px;
-  background: #22c55e;
-  border: 2px solid var(--navy-900, #0F1D33);
-  border-radius: 50%;
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
-  animation: pulse-ring 2s infinite;
-  z-index: 2;
+.buddhi-launcher-close-badge svg {
+  width: 16px;
+  height: 16px;
 }
 
-@keyframes pulse-ring {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
-  70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
-}
-
-.launcher-tooltip {
-  position: absolute;
-  right: 76px;
-  background: var(--navy-900, #0F1D33);
-  color: var(--ivory, #F7F1E4);
-  padding: 7px 14px;
-  border-radius: 6px;
-  border: 1px solid var(--gold-500, #C79B44);
-  font-family: var(--font-body, 'Karla', sans-serif);
-  font-size: 0.82rem;
-  font-weight: 600;
+.buddhi-launcher-label {
   white-space: nowrap;
-  pointer-events: none;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.18);
-  opacity: 0;
-  transform: translateX(8px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-#buddhi-chat-launcher:hover .launcher-tooltip {
-  opacity: 1;
-  transform: translateX(0);
+#buddhi-chat-launcher.is-active {
+  background: var(--ink, #1C1917);
+  border-color: var(--ink, #1C1917);
+  color: var(--surface, #FAF8F3);
+  box-shadow: var(--shadow-lg, 0 20px 50px rgba(28, 25, 23, 0.16));
+}
+
+#buddhi-chat-launcher.is-active .buddhi-launcher-avatar-wrap {
+  display: none;
+}
+
+#buddhi-chat-launcher.is-active .buddhi-launcher-close-badge {
+  display: inline-flex;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #buddhi-chat-launcher:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg, 0 20px 50px rgba(28, 25, 23, 0.16));
+    border-color: #CBBFA9;
+  }
+
+  #buddhi-chat-launcher.is-active:hover {
+    border-color: #2E2926;
+    background: #282421;
+  }
+
+  #buddhi-chat-launcher:active {
+    transform: scale(0.97);
+  }
 }
 
 /* ---------------------------------------------------------
-   3. Chat Window
+   3. Chat Dialog Container
    --------------------------------------------------------- */
 #buddhi-chat-window {
   position: fixed;
-  bottom: 96px;
   right: 24px;
-  width: 410px;
-  max-width: calc(100vw - 32px);
-  height: 620px;
-  max-height: calc(100vh - 120px);
-  background: var(--surface, #FFFCF5);
-  border: 1.5px solid var(--rule, #D8CBAA);
-  border-radius: 16px;
-  box-shadow: 0 18px 48px rgba(15, 29, 51, 0.26), 0 3px 12px rgba(0, 0, 0, 0.1);
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  z-index: 9998;
+  width: min(390px, calc(100vw - 24px));
+  height: min(580px, calc(100dvh - 104px));
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  z-index: 9998;
+  border: 1px solid var(--rule, #DCD4C6);
+  border-radius: var(--radius-lg, 16px);
+  background: var(--bg, #F5F1EA);
+  box-shadow: var(--shadow-lg, 0 20px 50px rgba(28, 25, 23, 0.16));
+  font-family: var(--font-sans, 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif);
+  color: var(--ink, #1C1917);
+  transform-origin: bottom right;
   opacity: 0;
-  transform: translateY(20px) scale(0.96);
+  transform: translateY(8px) scale(0.95);
   pointer-events: none;
   visibility: hidden;
-  transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1), transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.24s;
-  font-family: var(--font-body, 'Karla', sans-serif);
+  transition: opacity 170ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform 170ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    visibility 170ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
 #buddhi-chat-window.is-open {
@@ -285,588 +199,931 @@
   transform: translateY(0) scale(1);
   pointer-events: auto;
   visibility: visible;
-}
-
-/* Header */
-.chat-header {
-  background: var(--panel-dark-bg, #0F1D33);
-  color: var(--panel-dark-text, #F7F1E4);
-  padding: 12px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1.5px solid rgba(199, 155, 68, 0.35);
-  user-select: none;
-}
-
-.chat-header-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.chat-avatar-frame {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  position: relative;
-  flex-shrink: 0;
-}
-
-.chat-avatar-frame svg {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  display: block;
-}
-
-.chat-avatar-status {
-  position: absolute;
-  bottom: 0px;
-  right: 0px;
-  width: 10px;
-  height: 10px;
-  background: #22c55e;
-  border-radius: 50%;
-  border: 1.5px solid var(--panel-dark-bg, #0F1D33);
-}
-
-.chat-header-text h3 {
-  margin: 0;
-  font-family: var(--font-display, 'Fraunces', serif);
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--panel-dark-text, #F7F1E4);
-  line-height: 1.2;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.chat-header-text p {
-  margin: 2px 0 0;
-  font-size: 0.74rem;
-  color: var(--gold-300, #E4C784);
-  letter-spacing: 0.02em;
-}
-
-.chat-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.chat-header-btn {
-  background: transparent;
-  border: none;
-  color: rgba(247, 241, 228, 0.75);
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.95rem;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.chat-header-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--panel-dark-text, #F7F1E4);
+  transition: opacity 220ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform 220ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    visibility 220ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
 /* ---------------------------------------------------------
-   4. Chat Messages Stream
+   4. Header (Dark Charcoal)
    --------------------------------------------------------- */
-.chat-messages {
+.buddhi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--ink, #1C1917);
+  color: var(--surface, #FAF8F3);
+  border-bottom: 1px solid rgba(250, 248, 243, 0.10);
+  flex-shrink: 0;
+}
+
+.buddhi-header-info {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.buddhi-header-avatar-wrap {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+
+.buddhi-header-status {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--success, #2D6A4F);
+  border: 1.5px solid var(--ink, #1C1917);
+}
+
+.buddhi-header-text {
+  min-width: 0;
+}
+
+.buddhi-header-title {
+  margin: 0;
+  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  color: var(--surface, #FAF8F3);
+}
+
+.buddhi-header-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: rgba(250, 248, 243, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.buddhi-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.buddhi-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: rgba(250, 248, 243, 0.78);
+  font-family: var(--font-sans, 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    border-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.buddhi-icon-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.buddhi-icon-btn:focus-visible {
+  outline: 2px solid var(--surface, #FAF8F3);
+  outline-offset: 2px;
+}
+
+.buddhi-icon-btn:active {
+  transform: scale(0.95);
+}
+
+.buddhi-icon-btn[aria-pressed="true"] {
+  color: var(--surface, #FAF8F3);
+  background: rgba(250, 248, 243, 0.14);
+}
+
+.buddhi-icon-btn.is-confirm {
+  background: var(--accent, #9E3E26);
+  color: var(--surface, #FAF8F3);
+  border-color: rgba(250, 248, 243, 0.2);
+  padding: 0 10px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .buddhi-icon-btn:hover {
+    background: rgba(250, 248, 243, 0.12);
+    color: var(--surface, #FAF8F3);
+  }
+
+  .buddhi-icon-btn.is-confirm:hover {
+    background: var(--accent-hover, #7F301C);
+  }
+}
+
+/* ---------------------------------------------------------
+   5. Messages Stream & Scrollbar
+   --------------------------------------------------------- */
+.buddhi-messages {
   flex: 1;
-  padding: 16px;
+  min-height: 0;
+  padding: 16px 14px;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  background: var(--bg, #F7F1E4);
+  background: var(--bg, #F5F1EA);
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule, #DCD4C6) transparent;
 }
 
-.chat-messages::-webkit-scrollbar {
+.buddhi-messages::-webkit-scrollbar {
   width: 6px;
 }
-.chat-messages::-webkit-scrollbar-thumb {
-  background: rgba(173, 124, 43, 0.28);
-  border-radius: 4px;
+
+.buddhi-messages::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-/* Message Rows with Avatar */
-.msg-row {
+.buddhi-messages::-webkit-scrollbar-thumb {
+  background: var(--rule, #DCD4C6);
+  border-radius: var(--radius-pill, 999px);
+}
+
+.buddhi-messages::-webkit-scrollbar-thumb:hover {
+  background: #C4B9A6;
+}
+
+/* Message Rows */
+.buddhi-msg-row {
   display: flex;
-  gap: 10px;
-  max-width: 90%;
-  animation: msg-fade-in 0.22s ease forwards;
+  align-items: flex-start;
+  gap: 9px;
+  max-width: 92%;
+  animation: buddhi-msg-enter 200ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) both;
 }
 
-@keyframes msg-fade-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes buddhi-msg-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.msg-row.bot {
+.buddhi-msg-row.is-bot {
   align-self: flex-start;
 }
 
-.msg-row.user {
+.buddhi-msg-row.is-user {
   align-self: flex-end;
   flex-direction: row-reverse;
 }
 
-.msg-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.msg-avatar svg {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  display: block;
-}
-
-.msg-bubble-container {
+.buddhi-msg-body {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
-.msg-sender-name {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--accent-strong, #8C3D2E);
+.buddhi-msg-bubble {
+  padding: 10px 13px;
+  border-radius: var(--radius-md, 12px);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.buddhi-msg-row.is-bot .buddhi-msg-bubble {
+  background: var(--surface, #FAF8F3);
+  color: var(--ink, #1C1917);
+  border: 1px solid var(--rule, #DCD4C6);
+  border-top-left-radius: 4px;
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(28, 25, 23, 0.06));
+}
+
+.buddhi-msg-row.is-user .buddhi-msg-bubble {
+  background: var(--accent, #9E3E26);
+  color: var(--surface, #FAF8F3);
+  border-top-right-radius: 4px;
+}
+
+.buddhi-msg-bubble p {
+  margin: 0 0 8px;
+}
+
+.buddhi-msg-bubble p:last-child {
+  margin-bottom: 0;
+}
+
+.buddhi-msg-bubble strong {
+  font-weight: 600;
+}
+
+.buddhi-msg-bubble ul,
+.buddhi-msg-bubble ol {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+}
+
+.buddhi-msg-bubble ul:last-child,
+.buddhi-msg-bubble ol:last-child {
+  margin-bottom: 0;
+}
+
+.buddhi-msg-bubble li {
   margin-bottom: 3px;
-  font-family: var(--font-display, 'Fraunces', serif);
 }
 
-.msg-row.user .msg-sender-name {
-  text-align: right;
-  color: var(--text-soft, #4D473C);
+.buddhi-msg-bubble a {
+  color: var(--accent, #9E3E26);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 500;
 }
 
-.msg-bubble {
-  padding: 11px 14px;
-  border-radius: 12px;
-  font-size: 0.92rem;
-  line-height: 1.52;
-  word-break: break-word;
-  position: relative;
+.buddhi-msg-bubble a:focus-visible {
+  outline: 2px solid var(--accent, #9E3E26);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
-.msg-row.bot .msg-bubble {
-  background: var(--surface, #FFFCF5);
-  color: var(--text, #201C16);
-  border: 1px solid var(--rule, #D8CBAA);
-  border-top-left-radius: 2px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+.buddhi-msg-row.is-user .buddhi-msg-bubble a {
+  color: var(--surface, #FAF8F3);
 }
 
-.msg-row.user .msg-bubble {
-  background: var(--brick-600, #8C3D2E);
-  color: #FFFCF5;
-  border-top-right-radius: 2px;
-  box-shadow: 0 3px 12px rgba(140, 61, 46, 0.28);
-}
-
-.msg-meta-row {
+.buddhi-msg-meta {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 3px;
+  margin-top: 4px;
   padding: 0 2px;
 }
 
-.msg-row.user .msg-meta-row {
+.buddhi-msg-row.is-user .buddhi-msg-meta {
   justify-content: flex-end;
 }
 
-.msg-time {
-  font-size: 0.68rem;
-  color: var(--text-soft, #4D473C);
+.buddhi-msg-time {
+  font-size: 0.7rem;
+  color: var(--ink-muted, #756C63);
+  font-variant-numeric: tabular-nums;
 }
 
-.msg-listen-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: 0.75rem;
-  color: var(--text-soft, #4D473C);
+.buddhi-listen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: var(--ink-muted, #756C63);
+  font-family: var(--font-sans, 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 500;
   cursor: pointer;
-  opacity: 0.65;
-  transition: opacity 0.15s ease;
+  transition: color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    background-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
-.msg-listen-btn:hover {
-  opacity: 1;
-  color: var(--accent-strong, #8C3D2E);
+.buddhi-listen-btn svg {
+  width: 13px;
+  height: 13px;
 }
 
-/* Rich content inside bot responses */
-.msg-bubble strong {
-  font-weight: 700;
-  color: var(--text, #201C16);
+.buddhi-listen-btn:focus-visible {
+  outline: 2px solid var(--accent, #9E3E26);
+  outline-offset: 2px;
 }
 
-.msg-bubble a {
-  color: var(--accent-strong, #8C3D2E);
-  text-decoration: underline;
-  font-weight: 600;
+.buddhi-listen-btn.is-speaking {
+  color: var(--accent, #9E3E26);
+  background: var(--accent-soft, rgba(158, 62, 38, 0.08));
 }
 
-.msg-bubble ul {
-  margin: 6px 0 4px 18px;
-  padding: 0;
+@media (hover: hover) and (pointer: fine) {
+  .buddhi-listen-btn:hover {
+    color: var(--ink, #1C1917);
+    background: var(--surface-muted, #EBE4D8);
+  }
 }
 
-.msg-bubble li {
-  margin-bottom: 4px;
-}
-
-/* Jump to Section Button */
-.jump-section-btn {
+/* ---------------------------------------------------------
+   6. In-Bubble Section Link & Direct Actions
+   --------------------------------------------------------- */
+.buddhi-section-link {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-top: 6px;
-  padding: 4px 10px;
-  background: rgba(173, 124, 43, 0.12);
-  border: 1px solid var(--gold-500, #C79B44);
-  color: var(--text, #201C16);
-  border-radius: 4px;
-  font-size: 0.76rem;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.jump-section-btn:hover {
-  background: var(--gold-500, #C79B44);
-  color: #152B49;
-}
-
-/* CTA and Action Box */
-.msg-cta-box {
   margin-top: 10px;
-  padding: 10px 12px;
-  background: rgba(199, 155, 68, 0.14);
-  border-left: 3.5px solid var(--gold-500, #C79B44);
-  border-radius: 4px;
+  padding: 5px 10px;
+  border: 1px solid var(--rule, #DCD4C6);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg, #F5F1EA);
+  color: var(--ink, #1C1917) !important;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: background-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    border-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.buddhi-section-link svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.buddhi-section-link:focus-visible {
+  outline: 2px solid var(--accent, #9E3E26);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .buddhi-section-link:hover {
+    background: var(--surface-muted, #EBE4D8);
+    border-color: #C4B9A6;
+  }
+}
+
+.buddhi-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule, #DCD4C6);
+}
+
+.buddhi-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 6px 11px;
+  border: 1px solid var(--rule, #DCD4C6);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface, #FAF8F3);
+  color: var(--ink, #1C1917) !important;
+  font-family: var(--font-sans, 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    border-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.buddhi-action-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.buddhi-action-btn.is-primary {
+  background: var(--accent, #9E3E26);
+  border-color: var(--accent, #9E3E26);
+  color: var(--surface, #FAF8F3) !important;
+}
+
+.buddhi-action-btn:focus-visible {
+  outline: 2px solid var(--accent, #9E3E26);
+  outline-offset: 2px;
+}
+
+.buddhi-action-btn:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .buddhi-action-btn:hover {
+    background: var(--surface-muted, #EBE4D8);
+    border-color: #C4B9A6;
+  }
+
+  .buddhi-action-btn.is-primary:hover {
+    background: var(--accent-hover, #7F301C);
+    border-color: var(--accent-hover, #7F301C);
+  }
+}
+
+/* ---------------------------------------------------------
+   7. In-Chat Booking Card
+   --------------------------------------------------------- */
+.buddhi-booking-card {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--rule, #DCD4C6);
+  border-radius: var(--radius-md, 12px);
+  background: var(--bg, #F5F1EA);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 
-.msg-cta-box .cta-title {
-  font-weight: 700;
-  font-size: 0.84rem;
-  color: var(--accent-strong, #8C3D2E);
+.buddhi-booking-head {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule, #DCD4C6);
+}
+
+.buddhi-booking-title {
+  margin: 0;
+  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--ink, #1C1917);
+  line-height: 1.25;
+}
+
+.buddhi-booking-note {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--ink-soft, #575049);
+}
+
+.buddhi-field-group {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 4px;
 }
 
-.chat-action-btn {
+.buddhi-field-group label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-soft, #575049);
+}
+
+.buddhi-field-input {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid var(--rule, #DCD4C6);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface, #FAF8F3);
+  color: var(--ink, #1C1917);
+  font-family: var(--font-sans, 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 0.85rem;
+  transition: border-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    box-shadow 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.buddhi-field-input::placeholder {
+  color: var(--ink-muted, #756C63);
+}
+
+.buddhi-field-input:focus-visible {
+  outline: 2px solid var(--accent, #9E3E26);
+  outline-offset: 2px;
+  border-color: var(--accent, #9E3E26);
+}
+
+.buddhi-field-input.is-error {
+  border-color: var(--error, #B42318);
+}
+
+.buddhi-field-error {
+  font-size: 0.74rem;
+  color: var(--error, #B42318);
+  line-height: 1.3;
+}
+
+.buddhi-booking-primary {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--accent, #9E3E26);
+  color: var(--surface, #FAF8F3);
+  font-family: var(--font-sans, 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 7px 12px;
-  border-radius: 5px;
-  font-size: 0.84rem;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  border: none;
-  transition: transform 0.12s ease, opacity 0.15s ease;
+  transition: background-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
-.chat-action-btn.wa-btn {
-  background: #25D366;
-  color: #FFFFFF;
+.buddhi-booking-primary svg {
+  width: 15px;
+  height: 15px;
 }
 
-.chat-action-btn.email-btn {
-  background: var(--navy-800, #152B49);
-  color: var(--ivory, #F7F1E4);
+.buddhi-booking-primary:focus-visible {
+  outline: 2px solid var(--accent, #9E3E26);
+  outline-offset: 2px;
 }
 
-.chat-action-btn:hover {
-  transform: translateY(-1px);
-  opacity: 0.94;
+.buddhi-booking-primary:active {
+  transform: scale(0.98);
 }
 
-/* ---------------------------------------------------------
-   5. In-Chat Interactive Booking Card
-   --------------------------------------------------------- */
-.chat-booking-card {
-  margin-top: 10px;
-  padding: 12px 14px;
-  background: var(--surface, #FFFCF5);
-  border: 1.5px solid var(--gold-500, #C79B44);
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+@media (hover: hover) and (pointer: fine) {
+  .buddhi-booking-primary:hover {
+    background: var(--accent-hover, #7F301C);
+  }
+}
+
+.buddhi-booking-secondary-row {
+  display: flex;
+  gap: 6px;
+}
+
+.buddhi-booking-secondary-row .buddhi-action-btn {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.76rem;
+}
+
+.buddhi-booking-secondary-row .buddhi-action-btn.is-copied {
+  border-color: var(--success, #2D6A4F);
+  color: var(--success, #2D6A4F) !important;
+  background: rgba(45, 106, 79, 0.08);
+}
+
+.buddhi-booking-confirm {
+  padding: 10px 12px;
+  border: 1px solid rgba(45, 106, 79, 0.32);
+  border-radius: var(--radius-sm, 6px);
+  background: rgba(45, 106, 79, 0.07);
+  color: var(--ink, #1C1917);
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.booking-card-title {
-  font-family: var(--font-display, 'Fraunces', serif);
-  font-weight: 700;
-  font-size: 0.92rem;
-  color: var(--text, #201C16);
-  border-bottom: 1px dashed var(--rule, #D8CBAA);
-  padding-bottom: 6px;
-}
-
-.booking-input-row {
+.buddhi-booking-confirm-title {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.booking-input-row label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--text-soft, #4D473C);
-}
-
-.booking-field {
-  padding: 7px 9px;
-  border: 1px solid var(--rule, #D8CBAA);
-  border-radius: 4px;
-  background: var(--bg, #F7F1E4);
-  color: var(--text, #201C16);
+  align-items: center;
+  gap: 6px;
   font-size: 0.84rem;
-  font-family: var(--font-body, 'Karla', sans-serif);
-  outline: none;
+  font-weight: 600;
+  color: var(--success, #2D6A4F);
 }
 
-.booking-field:focus {
-  border-color: var(--accent-strong, #8C3D2E);
+.buddhi-booking-confirm-title svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
 }
 
-.booking-submit-btn {
-  margin-top: 4px;
-  padding: 8px 12px;
-  background: var(--brick-600, #8C3D2E);
-  color: #FFFFFF;
-  border: none;
-  border-radius: 4px;
-  font-size: 0.84rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.booking-submit-btn:hover {
-  background: #6E2E22;
+.buddhi-booking-confirm p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-soft, #575049);
+  line-height: 1.4;
 }
 
 /* ---------------------------------------------------------
-   6. Dynamic Suggestion Pills
+   8. Typing Indicator (Opacity + TranslateY, never scale 0)
    --------------------------------------------------------- */
-.chat-suggestions {
-  padding: 8px 14px;
-  background: var(--surface, #FFFCF5);
-  border-top: 1px solid var(--rule, #D8CBAA);
+.buddhi-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 11px 14px;
+  border: 1px solid var(--rule, #DCD4C6);
+  border-radius: var(--radius-md, 12px);
+  border-top-left-radius: 4px;
+  background: var(--surface, #FAF8F3);
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(28, 25, 23, 0.06));
+}
+
+.buddhi-typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--ink-muted, #756C63);
+  opacity: 0.35;
+  animation: buddhi-typing-pulse 1100ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) infinite;
+}
+
+.buddhi-typing-dot:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.buddhi-typing-dot:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes buddhi-typing-pulse {
+  0%, 60%, 100% {
+    opacity: 0.32;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 0.95;
+    transform: translateY(-3px);
+  }
+}
+
+/* ---------------------------------------------------------
+   9. Suggestion Chips
+   --------------------------------------------------------- */
+.buddhi-suggestions {
   display: flex;
+  align-items: center;
   gap: 6px;
+  padding: 9px 12px;
   overflow-x: auto;
-  white-space: nowrap;
+  overflow-y: hidden;
+  border-top: 1px solid var(--rule, #DCD4C6);
+  background: var(--surface, #FAF8F3);
+  flex-shrink: 0;
   scrollbar-width: none;
 }
 
-.chat-suggestions::-webkit-scrollbar {
+.buddhi-suggestions::-webkit-scrollbar {
   display: none;
 }
 
-.suggestion-pill {
-  appearance: none;
-  background: rgba(173, 124, 43, 0.09);
-  border: 1px solid var(--rule, #D8CBAA);
-  color: var(--text, #201C16);
-  padding: 5px 12px;
-  border-radius: 16px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s ease;
+.buddhi-chip {
   flex-shrink: 0;
-  font-family: var(--font-body, 'Karla', sans-serif);
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--rule, #DCD4C6);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--bg, #F5F1EA);
+  color: var(--ink, #1C1917);
+  font-family: var(--font-sans, 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    border-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
-.suggestion-pill:hover {
-  background: var(--accent-strong, #8C3D2E);
-  color: #FFFFFF;
-  border-color: var(--accent-strong, #8C3D2E);
-  transform: translateY(-1px);
+.buddhi-chip:focus-visible {
+  outline: 2px solid var(--accent, #9E3E26);
+  outline-offset: 2px;
 }
 
-/* ---------------------------------------------------------
-   7. Typing Indicator
-   --------------------------------------------------------- */
-.typing-indicator {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 10px 14px;
-  background: var(--surface, #FFFCF5);
-  border: 1px solid var(--rule, #D8CBAA);
-  border-radius: 12px;
-  border-top-left-radius: 2px;
-  width: fit-content;
+.buddhi-chip:active {
+  transform: scale(0.97);
 }
 
-.typing-dot {
-  width: 6px;
-  height: 6px;
-  background: var(--gold-600, #AD7C2B);
-  border-radius: 50%;
-  animation: typing-bounce 1.4s infinite ease-in-out both;
-}
-
-.typing-dot:nth-child(1) { animation-delay: -0.32s; }
-.typing-dot:nth-child(2) { animation-delay: -0.16s; }
-
-@keyframes typing-bounce {
-  0%, 80%, 100% { transform: scale(0); }
-  40% { transform: scale(1); }
+@media (hover: hover) and (pointer: fine) {
+  .buddhi-chip:hover {
+    background: var(--accent-soft, rgba(158, 62, 38, 0.08));
+    border-color: var(--accent, #9E3E26);
+    color: var(--accent, #9E3E26);
+  }
 }
 
 /* ---------------------------------------------------------
-   8. Chat Input Area (Mic, Input, Send)
+   10. Input Bar & Footer
    --------------------------------------------------------- */
-.chat-input-area {
-  padding: 10px 14px;
-  background: var(--surface, #FFFCF5);
-  border-top: 1px solid var(--rule, #D8CBAA);
+.buddhi-input-area {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--rule, #DCD4C6);
+  background: var(--surface, #FAF8F3);
+  flex-shrink: 0;
 }
 
-.chat-mic-btn {
+.buddhi-mic-btn {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid var(--rule, #DCD4C6);
+  border-radius: var(--radius-pill, 999px);
   background: transparent;
-  border: 1px solid var(--rule, #D8CBAA);
-  color: var(--text-soft, #4D473C);
-  display: flex;
+  color: var(--ink-soft, #575049);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  flex-shrink: 0;
-  transition: all 0.15s ease;
+  transition: background-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    border-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
-.chat-mic-btn:hover {
-  background: rgba(173, 124, 43, 0.12);
-  color: var(--accent-strong, #8C3D2E);
-}
-
-.chat-mic-btn.is-listening {
-  background: #ef4444;
-  color: #FFFFFF;
-  border-color: #ef4444;
-  animation: pulse-mic 1s infinite alternate;
-}
-
-@keyframes pulse-mic {
-  from { transform: scale(1); }
-  to { transform: scale(1.12); }
-}
-
-.chat-input {
-  flex: 1;
-  padding: 10px 14px;
-  border: 1px solid var(--rule, #D8CBAA);
-  border-radius: 20px;
-  background: var(--bg, #F7F1E4);
-  color: var(--text, #201C16);
-  font-family: var(--font-body, 'Karla', sans-serif);
-  font-size: 0.9rem;
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.chat-input:focus {
-  border-color: var(--accent-strong, #8C3D2E);
-  box-shadow: 0 0 0 2px rgba(140, 61, 46, 0.15);
-}
-
-.chat-send-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--brick-600, #8C3D2E);
-  color: #FFFFFF;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: background 0.15s ease, transform 0.12s ease;
-}
-
-.chat-send-btn:hover {
-  background: #6E2E22;
-  transform: scale(1.05);
-}
-
-.chat-send-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.chat-send-btn svg {
+.buddhi-mic-btn svg {
   width: 16px;
   height: 16px;
-  fill: currentColor;
 }
 
-.chat-footer-note {
-  font-size: 0.68rem;
+.buddhi-mic-btn:focus-visible {
+  outline: 2px solid var(--accent, #9E3E26);
+  outline-offset: 2px;
+}
+
+.buddhi-mic-btn.is-listening {
+  background: var(--accent, #9E3E26);
+  border-color: var(--accent, #9E3E26);
+  color: var(--surface, #FAF8F3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .buddhi-mic-btn:hover {
+    background: var(--surface-muted, #EBE4D8);
+    color: var(--ink, #1C1917);
+  }
+
+  .buddhi-mic-btn.is-listening:hover {
+    background: var(--accent-hover, #7F301C);
+    color: var(--surface, #FAF8F3);
+  }
+}
+
+.buddhi-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid var(--rule, #DCD4C6);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--bg, #F5F1EA);
+  color: var(--ink, #1C1917);
+  font-family: var(--font-sans, 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 0.9rem;
+  transition: border-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    background-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.buddhi-input::placeholder {
+  color: var(--ink-muted, #756C63);
+}
+
+.buddhi-input:focus-visible {
+  outline: 2px solid var(--accent, #9E3E26);
+  outline-offset: 2px;
+  border-color: var(--accent, #9E3E26);
+  background: var(--surface, #FAF8F3);
+}
+
+.buddhi-send-btn {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--accent, #9E3E26);
+  color: var(--surface, #FAF8F3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    opacity 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.buddhi-send-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.buddhi-send-btn:focus-visible {
+  outline: 2px solid var(--accent, #9E3E26);
+  outline-offset: 2px;
+}
+
+.buddhi-send-btn:active {
+  transform: scale(0.95);
+}
+
+.buddhi-send-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .buddhi-send-btn:hover:not(:disabled) {
+    background: var(--accent-hover, #7F301C);
+  }
+}
+
+.buddhi-footer-note {
+  padding: 2px 12px 9px;
+  background: var(--surface, #FAF8F3);
+  color: var(--ink-muted, #756C63);
+  font-size: 0.7rem;
   text-align: center;
-  color: var(--text-soft, #4D473C);
-  background: var(--surface, #FFFCF5);
-  padding: 2px 10px 6px;
+  flex-shrink: 0;
 }
 
 /* ---------------------------------------------------------
-   9. Mobile Responsiveness
+   11. Mobile Sheet (<= 520px)
    --------------------------------------------------------- */
-@media (max-width: 480px) {
-  #buddhi-welcome-toast {
-    right: 12px;
-    left: 12px;
-    max-width: none;
-    bottom: 84px;
-  }
-  #buddhi-chat-window {
-    right: 12px;
-    left: 12px;
-    width: auto;
-    bottom: 80px;
-    height: calc(100vh - 96px);
-    max-height: none;
-  }
+@media (max-width: 520px) {
   #buddhi-chat-launcher {
-    right: 16px;
-    bottom: 16px;
-    width: 58px;
-    height: 58px;
+    right: 12px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    min-height: 46px;
+    padding: 5px 14px 5px 5px;
+  }
+
+  #buddhi-chat-window {
+    right: 8px;
+    left: 8px;
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    width: calc(100vw - 16px);
+    max-width: none;
+    height: calc(100dvh - 84px - env(safe-area-inset-bottom));
+    max-height: none;
+    border-radius: var(--radius-lg, 16px);
+  }
+
+  .buddhi-icon-btn {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .buddhi-mic-btn,
+  .buddhi-send-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .buddhi-chip {
+    min-height: 38px;
+    padding: 8px 13px;
+  }
+
+  .buddhi-field-input,
+  .buddhi-input {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .buddhi-booking-primary,
+  .buddhi-action-btn,
+  .buddhi-section-link {
+    min-height: 44px;
+  }
+
+  .buddhi-footer-note {
+    padding-bottom: max(9px, env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------------------------------------------------------
+   12. Reduced Motion
+   --------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  #buddhi-chat-launcher,
+  #buddhi-chat-window,
+  #buddhi-chat-window.is-open,
+  .buddhi-icon-btn,
+  .buddhi-listen-btn,
+  .buddhi-section-link,
+  .buddhi-action-btn,
+  .buddhi-field-input,
+  .buddhi-booking-primary,
+  .buddhi-chip,
+  .buddhi-mic-btn,
+  .buddhi-input,
+  .buddhi-send-btn {
+    transition-duration: 0.01ms !important;
+  }
+
+  #buddhi-chat-window {
+    transform: none;
+  }
+
+  .buddhi-msg-row {
+    animation: none !important;
+  }
+
+  .buddhi-typing-dot {
+    animation: none !important;
+    opacity: 0.65;
+  }
+
+  .buddhi-messages {
+    scroll-behavior: auto;
   }
 }

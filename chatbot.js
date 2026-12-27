@@ -1,452 +1,1014 @@
 /**
- * =========================================================
- * BUDDHI AI CHATBOT ENGINE — ADVANCED STRATEGY ADVISOR
- * Name: "Buddhi"
- * Client: Deepak Jain (The Master Strategy Hub & Buddhi Framework)
- * Features:
- *   - Custom SVG Avatar for "Buddhi"
- *   - Time-Aware Proactive Welcome Toast
- *   - Semantic Knowledge Engine & Fuzzy Intent Classifier
- *   - Typewriter Streaming Response Animation
- *   - Interactive In-Chat Consultation Booking Wizard
- *   - Speech Synthesis (Listen) & Web Speech Voice Input (Mic)
- *   - Smooth In-Page Section Scroll Triggers
- * =========================================================
+ * BUDDHI ASSISTANT — DEEPAK JAIN
+ * Client-side NLP retrieval, guided triage, and in-chat booking.
  */
-
 (function () {
   'use strict';
 
-  // High-Resolution SVG Avatar of "Buddhi"
-  const BUDDHI_AVATAR_SVG = `
-    <svg class="buddhi-avatar-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <radialGradient id="buddhiAura" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#1E3A61"/>
-          <stop offset="100%" stop-color="#0F1D33"/>
-        </radialGradient>
-      </defs>
-      <!-- Base Circle with Gold Border -->
-      <circle cx="50" cy="50" r="48" fill="url(#buddhiAura)" stroke="#C79B44" stroke-width="2.5"/>
-      <circle cx="50" cy="50" r="43" fill="none" stroke="#E4C784" stroke-width="0.8" stroke-dasharray="3 3"/>
-      
-      <!-- Suit Shoulders & Lapel -->
-      <path d="M22 86 C22 70 36 64 50 64 C64 64 78 70 78 86" fill="#0A1322"/>
-      <path d="M41 64 L50 80 L59 64 Z" fill="#F7F1E4"/>
-      <!-- Gold Tie -->
-      <path d="M48 68 L52 68 L53 82 L50 85 L47 82 Z" fill="#C79B44"/>
-      
-      <!-- Neck -->
-      <rect x="44" y="55" width="12" height="12" rx="3" fill="#E8B888"/>
-      
-      <!-- Head -->
-      <ellipse cx="50" cy="42" rx="18" ry="20" fill="#F3CA9E"/>
-      
-      <!-- Refined Silver-Grey Trim Hair -->
-      <path d="M30 38 C30 24 38 18 50 18 C62 18 70 24 70 38 C68 28 60 22 50 22 C40 22 32 28 30 38 Z" fill="#D8CBAA"/>
-      
-      <!-- Gold Wireframe Glasses -->
-      <rect x="36" y="38" width="11" height="8" rx="2" fill="none" stroke="#C79B44" stroke-width="1.8"/>
-      <rect x="53" y="38" width="11" height="8" rx="2" fill="none" stroke="#C79B44" stroke-width="1.8"/>
-      <line x1="47" y1="42" x2="53" y2="42" stroke="#C79B44" stroke-width="1.8"/>
-      <line x1="32" y1="40" x2="36" y2="41" stroke="#C79B44" stroke-width="1.5"/>
-      <line x1="64" y1="41" x2="68" y2="40" stroke="#C79B44" stroke-width="1.5"/>
-      
-      <!-- Eyes & Brows -->
-      <circle cx="41.5" cy="42" r="1.5" fill="#201C16"/>
-      <circle cx="58.5" cy="42" r="1.5" fill="#201C16"/>
-      <path d="M36 35 Q41.5 33 46 35" fill="none" stroke="#4D473C" stroke-width="1.2" stroke-linecap="round"/>
-      <path d="M54 35 Q58.5 33 64 35" fill="none" stroke="#4D473C" stroke-width="1.2" stroke-linecap="round"/>
-      
-      <!-- Friendly Smirk / Smile -->
-      <path d="M44 52 Q50 56 56 52" fill="none" stroke="#8C3D2E" stroke-width="1.8" stroke-linecap="round"/>
-      
-      <!-- Wisdom Mark (B Badge) on Lapel -->
-      <circle cx="34" cy="74" r="3" fill="#C79B44"/>
-      <text x="34" y="76" font-size="4" font-weight="bold" fill="#0F1D33" text-anchor="middle" font-family="serif">B</text>
-    </svg>
-  `;
+  const WHATSAPP_NUMBER = '918591250348';
+  const WHATSAPP_BASE = `https://wa.me/${WHATSAPP_NUMBER}`;
+  const CATALOGUE_URL = 'https://wa.me/c/918591250348';
+  const EMAIL_ADDRESS = 'ceo4wisdom@gmail.com';
+  const LINKEDIN_URL = 'https://www.linkedin.com/in/deepak-jain-19b04a25b';
+  const SESSION_HISTORY_KEY = 'buddhi_chat_history_v2';
+  const SESSION_CONTEXT_KEY = 'buddhi_chat_context_v2';
 
-  // Comprehensive Knowledge Engine with Synonyms, Actions, and Dynamic Chips
-  const KNOWLEDGE_BASE = {
-    greetings: {
-      triggers: ['hi', 'hello', 'hey', 'greetings', 'namaste', 'morning', 'afternoon', 'evening', 'welcome', 'start'],
-      handler: () => {
-        const hour = new Date().getHours();
-        let timeGreeting = 'Namaste';
-        if (hour < 12) timeGreeting = 'Good morning';
-        else if (hour < 17) timeGreeting = 'Good afternoon';
-        else timeGreeting = 'Good evening';
+  const DEFAULT_CHIPS = [
+    'Find the right service',
+    'Services',
+    'Book Rs 501 session',
+    'Rule 78',
+    '8 MW solar'
+  ];
 
-        return {
-          reply: `Hello! I'm Buddhi. My team and I help solve business challenges with practical solutions. You can explore our catalogue for our products and services, or tell me: what topic would you like to talk about today?`,
-          chips: ['💼 Services', '📜 Buddhi Rules', '🤝 Book Session (₹501)', '⚡ 8 MW Solar', '📖 The Book']
-        };
-      }
-    },
+  // Clean 1.5px-stroke inline SVG icons (zero emojis anywhere)
+  const ICONS = {
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    soundOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+    soundOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>',
+    reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+    send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>',
+    mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5M8 22h8"/></svg>',
+    arrowUpRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>',
+    message: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+    listen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>'
+  };
 
-    about_deepak: {
-      triggers: ['who is deepak', 'deepak jain', 'background', 'bio', 'experience', 'credentials', 'founder', 'history', 'ceo'],
-      reply: `**Deepak Jain** (writing under the pen name *Buddhi*) is a veteran entrepreneur, consultant, mentor, and author with **40+ years of multi-sector leadership**.\n\n**Key Milestones**:\n- **1968**: Family founded **Hindustan Instruments**, supplying precision equipment to BHEL, Grasim, and Government Space/Atomic Energy departments.\n- **1986**: Deepak joined the family business, co-pioneering **Computer Components** during India's early computing dawn.\n- **2009**: Took over as CEO to restructure operations: cleared debt, solved cash-flow gridlocks, and launched the consultancy wing.\n- **2030 Roadmap**: Preparing for an institutional **IPO (Stock Market Listing)** focusing on IT, AI, and Solar.\n- Regular columnist and business thinker (featured in *Mint*, *Financial Times*, and *Free Press Journal*).`,
-      sectionId: 'journey',
-      sectionLabel: 'View Deepak\'s 4-Decade Journey',
-      chips: ['📜 Buddhi Rules', '💼 Services', '⚡ 2030 IPO Goal', '🤝 Book Session']
-    },
+  // Use rupee symbol cleanly in displayed UI copy
+  DEFAULT_CHIPS[2] = 'Book \u20B9501 session';
 
-    buddhi_framework: {
-      triggers: ['buddhi', 'buddhi framework', 'methodology', 'rules', 'philosophy', 'how you work', 'rules we work by', 'strategy', 'accelerator'],
-      reply: `The **Buddhi Framework** (as visualized in our strategy workshop above) is an in-house consulting methodology engineered to replace endless theoretical reports with **accountability and immediate execution**.\n\n**The 4-Stage Accelerator Model**:\n1. 🔍 **Analyze**: Script, financials, and core bottleneck diagnosis\n2. 💡 **Strategy**: Finding practical non-traditional routes (e.g. in-film placement, debt re-negotiation)\n3. ⚡ **Execution**: Hands-on deployment with seasoned veterans and young tech minds\n4. 📈 **Results**: Measurable progress you can see and track\n\nTwo core rules we work by:\n- **Rule No. 78**: *"Overthinking kills deals. Simple execution closes them."*\n- **Rule No. 80**: *"Look after everyone, from the junior teammate to the biggest client. That is how you grow a company and your career."*`,
-      sectionId: 'buddhi',
-      sectionLabel: 'Explore the Buddhi Framework',
-      chips: ['Case Study 001', 'Rule No. 78', 'Rule No. 80', '💼 Consulting Services']
-    },
+  const TRIAGE_CHIPS = [
+    'Debt & cash flow',
+    'Brand & funding',
+    'Commercial solar',
+    'IT & AI',
+    'Gen Z mentoring'
+  ];
 
-    case_study: {
-      triggers: ['case study', 'tanuj', 'film', 'product placement', '60 lakh', 'example', 'results', 'real example'],
-      reply: `**Case Study 001 · The Buddhi Approach in Practice**\n\n- **The Challenge**: Tanuj, an independent filmmaker, needed **₹60 lakh**. Traditional investor negotiations were stalling, and debt strain was mounting.\n- **The Diagnosis**: Applying **Rule No. 78** (*Simple execution closes deals*), we reviewed the script, production roadmap, and commercial viability.\n- **The Breakthrough**: Shifted the funding structure to **in-film product placement**. The movie began generating commercial revenue before release, sharply decreasing dependence on private debt.`,
-      sectionId: 'results',
-      sectionLabel: 'Read Case Study on Site',
-      chips: ['📜 Rule No. 78', '💰 Finance Advisory', '📈 Marketing Services', '🤝 Book ₹501 Session']
-    },
-
-    services: {
-      triggers: ['services', 'what do you do', 'consulting', 'pillars', 'areas', 'help', 'offer', 'expertise'],
-      reply: `We deliver hands-on consulting across **Four Core Pillars**:\n\n1. 💰 **Finance**: Restructuring bank debt, cash-flow stabilization, strategic pricing, and working capital optimization.\n2. 📈 **Marketing**: Brand positioning, lead acquisition, commercial partnerships, and innovative funding routes (e.g., in-film placement).\n3. ☀️ **Renewables**: Commercial solar adoption, captive energy generation, and dual-use **Agrivoltaics** (solar power + farming).\n4. 💻 **Information Technology & AI**: Modern system architecture, AI implementation, workflow automation, and custom IT delivery.\n\nWhich area would you like to explore for your enterprise?`,
-      sectionId: 'buddhi',
-      sectionLabel: 'View the 4 Pillars',
-      chips: ['💰 Debt Restructuring', '☀️ Solar & Agrivoltaics', '💻 IT & AI Systems', '🤝 Schedule Consultation']
-    },
-
-    finance_debt: {
-      triggers: ['finance', 'debt', 'restructuring', 'cash flow', 'working capital', 'loan', 'bank', 'funds', 'pricing'],
-      reply: `**Finance & Debt Advisory with Buddhi**:\n\n- **Debt Restructuring**: Relief strategies for stressed loans, renegotiation frameworks, and lender realignment.\n- **Cash Flow Re-engineering**: Eliminating capital blockages to keep working capital fluid.\n- **Pricing & Margin Strategy**: Protecting bottom-line margins against rising operational costs.\n\n*\"Decisions you can act on, not reports to file away.\"*`,
-      sectionId: 'contact',
-      sectionLabel: 'Discuss a Finance Challenge',
+  const TRIAGE_MAP = {
+    'debt & cash flow': {
+      topic: 'finance',
+      reply: 'Debt and cash-flow work starts by reading your real numbers: loan terms, receivables, and monthly burn. We then build a direct plan for lender talks, pricing, and working-capital release.',
+      prefillChallenge: 'Debt restructuring and cash flow',
       showBookingForm: true,
-      chips: ['🤝 Book ₹501 Session', '📈 Marketing Services', 'Case Study 001']
+      sectionId: 'work',
+      sectionLabel: 'View Finance advisory',
+      chips: ['Case Study 001', 'Rule 78', 'Contact details']
     },
-
-    solar_agrivoltaics: {
-      triggers: ['solar', 'agrivoltaics', '8 mw', 'power plant', 'renewables', 'green energy', 'clean energy', 'dream project'],
-      reply: `**Flagship Venture: The 8 MW Agrivoltaics Power Plant**\n\n- **Dual-Purpose Land**: Agrivoltaics integrates high-efficiency solar panels above agricultural farming land, allowing the ground to harvest **both clean energy and food crops simultaneously**.\n- **Status**: Land secured, final funding sign-off currently in progress.\n- **Capacity**: Scalable up to **8 MW**.\n- **Turnkey Delivery**: Designed for Indian enterprises and industrial partners seeking captive, cost-effective green energy anywhere in India.`,
+    'brand & funding': {
+      topic: 'marketing',
+      reply: 'We pair brand positioning with commercial deal structure so visibility turns into cash flow. On Case Study 001, that meant shifting Tanuj\u2019s \u20B960 lakh film raise to in-film product placement before release.',
+      prefillChallenge: 'Brand positioning and funding',
+      showBookingForm: true,
+      sectionId: 'cases',
+      sectionLabel: 'Read Case Study 001',
+      chips: ['Case Study 001', 'Rule 78', 'Services']
+    },
+    'commercial solar': {
+      topic: 'solar',
+      reply: 'Our renewables focus covers captive commercial solar and dual-use agrivoltaics, pairing panels with active farmland. Our flagship 8 MW agrivoltaics plant has land secured and funding sign-off underway.',
+      prefillChallenge: 'Commercial solar and agrivoltaics',
+      showBookingForm: true,
       sectionId: 'dream',
-      sectionLabel: 'View 8 MW Dream Project',
-      chips: ['Ask About Solar Plant', '🤝 Book ₹501 Session', '📜 Buddhi Rules']
+      sectionLabel: 'View 8 MW solar project',
+      chips: ['8 MW solar', '2030 IPO roadmap', 'Contact details']
     },
-
-    booking_contact: {
-      triggers: ['book', 'consultation', 'fee', 'charge', 'cost', 'price', '501', 'contact', 'email', 'phone', 'whatsapp', 'hire', 'appointment', 'meeting'],
-      reply: `Booking a 1-on-1 strategy session with **Deepak Jain** is direct and transparent:\n\n**The 3-Step Process**:\n1. **Share your challenge**: Let us know your name, company, and primary bottleneck (Finance, Marketing, IT, or Solar).\n2. **Specialist Alignment**: We route the engagement to our dedicated subject specialist.\n3. **1-on-1 Strategy Session**: The initial consultation is priced at a nominal **₹501/-**.\n\nYou can use the interactive booking card below, or reach out instantly via WhatsApp:`,
+    'it & ai': {
+      topic: 'it_ai',
+      reply: 'We help operating businesses put practical IT systems, automation, and AI workflows into daily use without bloated vendor stacks. Every system is scoped around time saved or revenue tracked.',
+      prefillChallenge: 'IT systems and AI automation',
       showBookingForm: true,
-      showCTA: true,
-      chips: ['Send on WhatsApp', 'Email ceo4wisdom@gmail.com', 'What happens next?']
+      sectionId: 'work',
+      sectionLabel: 'View IT & AI work',
+      chips: ['Services', '2030 IPO roadmap', 'Contact details']
     },
-
-    book_publishing: {
-      triggers: ['book', 'author', 'breaking walls', 'writing', 'women', 'legacy', 'mint', 'read', 'publishing'],
-      reply: `**Upcoming Book: *Breaking Walls, Building Legacy***\n\n- **Author**: Written under the pen name **Buddhi**.\n- **Focus**: Chronicles the untold grit, spirit, and timeless business lessons of **10 legendary Indian women born in the 20th century**.\n- **Purpose**: Translating their historic *kaam* (work) into actionable playbooks for contemporary entrepreneurs, leaders, and founders.\n\nDeepak also regularly publishes business commentary in *Mint*, *Financial Times*, and *Free Press Journal*.`,
-      sectionId: 'book',
-      sectionLabel: 'Explore the Book Section',
-      chips: ['👤 About Deepak Jain', '🎓 Gen Z Mentoring', '🤝 Book Consultation']
-    },
-
-    coming_soon: {
-      triggers: ['coming soon', 'gen z', 'cohort', 'webinar', 'podcast', 'mentoring', 'classes', 'students', 'learning'],
-      reply: `**Launching by the End of the Month**:\n\n1. 🎓 **Gen Z Online Mentoring Cohort**: Monthly interactive masterclasses focusing on practical business acumen, zero-BS entrepreneurship, and hands-on execution.\n2. 🎙️ **Webinars & Executive Podcasts**: Direct sessions with seasoned veterans sharing unvarnished career lessons.\n\nSlots for the inaugural Gen Z cohort are limited. You can reserve your spot directly via WhatsApp!`,
-      sectionId: 'coming-soon',
-      sectionLabel: 'View Coming Soon Initiatives',
-      showCTA: true,
-      chips: ['Join Gen Z Cohort', '👥 Careers & Internships', '🤝 Book Session']
-    },
-
-    careers_internships: {
-      triggers: ['intern', 'internship', 'careers', 'job', 'part time', 'work with us', 'subject expert', 'collaborate', 'hiring'],
-      reply: `We actively invite two types of collaborators to join the Buddhi network:\n\n- 👨‍💼 **Subject Experts (10+ Years Experience)**: Seasoned specialists in Legal, Corporate Finance, Solar, or Deep-Tech.\n- 🚀 **Interns & Aspiring Tech Minds**: High-curiosity individuals and professionals looking to earn and learn alongside veteran executives.\n\nReach out to **ceo4wisdom@gmail.com** or send a message via WhatsApp with your background.`,
-      sectionId: 'contact',
-      sectionLabel: 'View Collaboration Paths',
-      showCTA: true,
-      chips: ['Apply on WhatsApp', 'Email Resume', '🤝 Book Strategy Session']
-    },
-
-    hindustan_instruments: {
-      triggers: ['hindustan instruments', 'computer components', '1968', '1986', 'bhel', 'grasim', 'atomic energy', 'space'],
-      reply: `**Roots of Excellence: Hindustan Instruments & Computer Components**\n\n- **1968**: Founded by Deepak Jain's family, supplying specialized industrial instrumentation to BHEL, Grasim, and Atomic Energy/Space establishments.\n- **1986**: Deepak's father K.C. Jain established **Computer Components**, spearheading early computing solutions across corporate India before expanding into solar and executive consulting.\n- **2030**: Moving toward a public stock market listing (**IPO**).`,
-      sectionId: 'journey',
-      sectionLabel: 'Explore Hindustan Instruments Timeline',
-      chips: ['👤 About Deepak Jain', '⚡ 8 MW Agrivoltaics', '💼 Consulting Services']
-    },
-
-    testimonials: {
-      triggers: ['testimonial', 'clients', 'review', 'feedback', 'athreya', 'kamlesh', 'proof', 'reputation'],
-      reply: `**What Industry Leaders Say About Deepak Jain**:\n\n> *\"Deepak ji brings clarity, execution, and practical wisdom. His guidance helped us focus on actions that produced measurable business results.\"*\n> — **Athreya Jaishankar**, Managing Director, HR Shop International\n\n> *\"Instead of complicated reports, we received practical direction and accountability. The visibility in our business performance improvement was immediate.\"*\n> — **Kamlesh Padhiyar**, CEO, Bharat Technologies and Supplies`,
-      sectionId: 'testimonials',
-      sectionLabel: 'Read All Testimonials',
-      chips: ['Case Study 001', '🤝 Book ₹501 Session', '📜 Buddhi Rules']
+    'gen z mentoring': {
+      topic: 'mentoring',
+      reply: 'Our Gen Z mentoring cohort teaches practical business judgment, communication, and execution alongside experienced operators. Webinars and podcast sessions run alongside the cohort.',
+      prefillChallenge: 'Gen Z mentoring cohort',
+      showBookingForm: true,
+      sectionId: 'community',
+      sectionLabel: 'View community programs',
+      chips: ['Careers & internships', 'Breaking Walls book', 'Contact details']
     }
   };
 
+  const CHALLENGE_BY_TOPIC = {
+    finance: 'Debt restructuring and cash flow',
+    marketing: 'Brand positioning and growth',
+    it_ai: 'IT systems and AI automation',
+    solar: 'Commercial solar and 8 MW agrivoltaics',
+    services: 'Business advisory consultation',
+    booking: 'Initial strategy session',
+    case_study: 'Funding and commercial deal structure',
+    buddhi_rules: 'Applying the Buddhi framework',
+    rule_78: 'Closing a stalled deal or decision',
+    rule_80: 'Team culture and client retention',
+    mentoring: 'Gen Z mentoring cohort',
+    careers: 'Collaboration or internship inquiry',
+    book: 'Breaking Walls, Building Legacy inquiry',
+    catalogue: 'Catalogue and offerings inquiry',
+    journey: 'Strategy and growth roadmap',
+    press: 'Media or speaking inquiry',
+    testimonials: 'Initial strategy session',
+    about: 'Initial strategy session',
+    contact: 'Initial strategy session'
+  };
+
+  const EXPAND_BY_TOPIC = {
+    rule_78: {
+      reply: 'In practice, Rule 78 means testing a simple commercial path before drafting a long deck. When Tanuj\u2019s \u20B960 lakh film financing stalled, shifting to in-film product placement created pre-release cash flow instead of waiting on more investor meetings.',
+      sectionId: 'cases',
+      sectionLabel: 'See Case Study 001',
+      chips: ['What is the other rule?', 'Book \u20B9501 session', 'Services']
+    },
+    rule_80: {
+      reply: 'Rule 80 shapes how Deepak Jain\u2019s office works internally and with clients: junior teammates, interns, subject experts, and CEOs all get straight respect and clear accountability. That consistency is what keeps both teams and client relationships durable.',
+      sectionId: 'framework',
+      sectionLabel: 'Explore the Buddhi Framework',
+      chips: ['What is the other rule?', 'Testimonials', 'Careers & internships']
+    },
+    solar: {
+      reply: 'The 8 MW Agrivoltaics Power Plant sits above active farmland so the same land produces both solar electricity and crops. Land is already secured and funding sign-off is currently underway, with plans feeding into the broader 2030 stock market listing roadmap.',
+      sectionId: 'dream',
+      sectionLabel: 'View the solar project',
+      showBookingForm: true,
+      prefillChallenge: 'Commercial solar and 8 MW agrivoltaics',
+      chips: ['2030 IPO roadmap', 'Book \u20B9501 session', 'Contact details']
+    },
+    finance: {
+      reply: 'Finance work covers stressed loans, EMI and NPA pressure, bank restructuring, cash-flow stabilization, and pricing discipline. We start with your actual statements and lender terms rather than generic templates.',
+      sectionId: 'work',
+      sectionLabel: 'View Finance advisory',
+      showBookingForm: true,
+      prefillChallenge: 'Debt restructuring and cash flow',
+      chips: ['Book \u20B9501 session', 'Case Study 001', 'Contact details']
+    },
+    case_study: {
+      reply: 'Tanuj came in with stalled investor conversations and a \u20B960 lakh requirement for an independent film. By reorganizing the commercial angle around in-film product placement, the film began generating cash flow before release and reduced pressure to borrow.',
+      sectionId: 'cases',
+      sectionLabel: 'Open Case Study 001',
+      showBookingForm: true,
+      prefillChallenge: 'Funding and commercial deal structure',
+      chips: ['Rule 78', 'Marketing services', 'Book \u20B9501 session']
+    },
+    journey: {
+      reply: 'The family business began in 1968 with Hindustan Instruments supplying BHEL, Grasim, and Space/Atomic Energy programs. K.C. Jain added Computer Components in 1986, Deepak led the 2009 CEO turnaround and launched consultancy, and the current roadmap targets a 2030 IPO.',
+      sectionId: 'journey',
+      sectionLabel: 'See the full timeline',
+      chips: ['About Deepak Jain', '8 MW solar', 'Press coverage']
+    },
+    book: {
+      reply: '*Breaking Walls, Building Legacy* is written under Deepak Jain\u2019s pen name, Buddhi. It documents 10 legendary 20th-century Indian women and translates their work into direct lessons for founders and operators today.',
+      sectionId: 'community',
+      sectionLabel: 'See book & community',
+      chips: ['Press coverage', 'About Deepak Jain', 'Gen Z mentoring']
+    },
+    mentoring: {
+      reply: 'Mentoring focuses on practical judgment for young professionals and students alongside executive webinars and podcasts. You can also apply as an intern or collaborate as a subject expert through Deepak\u2019s office.',
+      sectionId: 'community',
+      sectionLabel: 'View community programs',
+      showCTA: true,
+      chips: ['Careers & internships', 'Contact details', 'Rule 80']
+    }
+  };
+
+  // Knowledge base with concise, direct, plain copy (2-4 sentences per reply)
+  const KNOWLEDGE_BASE = {
+    greeting: {
+      priority: 1,
+      tokens: ['hi', 'hello', 'hey', 'namaste', 'morning', 'afternoon', 'evening', 'greetings'],
+      phrases: ['good morning', 'good afternoon', 'good evening'],
+      reply: 'Hello, I am Buddhi, representing Deepak Jain\u2019s office. Tell me what you are working on, or pick a topic below to get straight to the relevant facts.',
+      chips: DEFAULT_CHIPS
+    },
+
+    triage: {
+      priority: 10,
+      tokens: ['triage', 'recommend', 'choose'],
+      phrases: ['find the right service', 'which service', 'not sure', 'help me choose', 'right service', 'where do i start'],
+      reply: 'What are you working on right now?',
+      chips: TRIAGE_CHIPS
+    },
+
+    rule_78: {
+      priority: 9,
+      tokens: ['78', 'overthinking', 'deals', 'simple'],
+      phrases: ['rule 78', 'rule no 78', 'overthinking kills deals', 'simple execution'],
+      reply: '**Rule 78:** "Overthinking kills deals. Simple execution closes them." It is the core check Deepak Jain uses when a project, loan talk, or fundraise stalls in endless analysis.',
+      sectionId: 'framework',
+      sectionLabel: 'View Buddhi Framework',
+      chips: ['What is the other rule?', 'Case Study 001', 'Book \u20B9501 session']
+    },
+
+    rule_80: {
+      priority: 9,
+      tokens: ['80', 'teammate', 'junior', 'everyone', 'culture'],
+      phrases: ['rule 80', 'rule no 80', 'look after everyone', 'junior teammate'],
+      reply: '**Rule 80:** "Look after everyone, from the junior teammate to the biggest client. That is how you grow a company and your career." It governs how teams are mentored and how client relationships are handled.',
+      sectionId: 'framework',
+      sectionLabel: 'View Buddhi Framework',
+      chips: ['What is the other rule?', 'Testimonials', 'Careers & internships']
+    },
+
+    buddhi_rules: {
+      priority: 6,
+      tokens: ['rule', 'rules', 'buddhi', 'framework', 'methodology', 'approach', 'steps', 'understand', 'analyse', 'analyze', 'philosophy'],
+      phrases: ['buddhi framework', 'buddhi rules', 'how you work', 'four steps', 'rules we work by'],
+      reply: 'The Buddhi Framework runs on four practical steps: understand the real numbers, analyse the bottleneck, act directly, and measure the outcome. Two rules anchor every engagement: **Rule 78** ("Overthinking kills deals. Simple execution closes them.") and **Rule 80** ("Look after everyone, from the junior teammate to the biggest client. That is how you grow a company and your career.").',
+      sectionId: 'framework',
+      sectionLabel: 'Explore Buddhi Framework',
+      chips: ['Rule 78', 'Rule 80', 'Case Study 001', 'Services']
+    },
+
+    booking: {
+      priority: 8,
+      tokens: ['book', 'booking', 'fee', 'charge', 'cost', 'price', '501', 'appointment', 'schedule', 'call', 'meeting', 'session', 'hire', 'consult', 'consultation', 'slot', 'pricing'],
+      phrases: ['book a session', 'book session', 'initial session', '1 on 1', 'one on one', 'strategy session', 'what is the fee', 'how much'],
+      reply: 'An initial 1-on-1 session with Deepak Jain costs **\u20B9501/-**. Share your name, main challenge, and phone number below, and his office will line up the right specialist and confirm your slot.',
+      showBookingForm: true,
+      showCTA: true,
+      chips: ['Find the right service', 'Rule 78', 'Contact details']
+    },
+
+    finance: {
+      priority: 7,
+      tokens: ['finance', 'npa', 'emi', 'loan', 'bank', 'cashflow', 'cash', 'flow', 'margin', 'debt', 'capital', 'money', 'restructur', 'working', 'lender', 'credit'],
+      phrases: ['debt restructuring', 'cash flow', 'working capital', 'bank loan', 'stressed loan', 'emi pressure'],
+      reply: 'Deepak Jain advises businesses on debt restructuring, NPA and EMI pressure, cash-flow bottlenecks, and margin pricing. The focus is on workable lender talks and actions tied to your actual statements.',
+      sectionId: 'work',
+      sectionLabel: 'View advisory areas',
+      showBookingForm: true,
+      prefillChallenge: 'Debt restructuring and cash flow',
+      chips: ['Book \u20B9501 session', 'Case Study 001', 'Marketing services']
+    },
+
+    marketing: {
+      priority: 7,
+      tokens: ['marketing', 'brand', 'positioning', 'growth', 'leads', 'sales', 'visibility', 'partnerships', 'partnership', 'revenue', 'funding'],
+      phrases: ['brand positioning', 'lead generation', 'in film placement', 'product placement', 'brand and funding'],
+      reply: 'Marketing advisory covers brand positioning, sales visibility, commercial partnerships, and practical funding structures. Where standard pitches stall, we look for direct revenue routes such as product placement or strategic tie-ups.',
+      sectionId: 'work',
+      sectionLabel: 'View advisory areas',
+      chips: ['Case Study 001', 'Book \u20B9501 session', 'Services']
+    },
+
+    it_ai: {
+      priority: 7,
+      tokens: ['it', 'ai', 'tech', 'software', 'automation', 'systems', 'website', 'digital', 'technology'],
+      phrases: ['it and ai', 'ai automation', 'software systems', 'information technology'],
+      reply: 'The IT and AI practice helps growing companies modernize core systems, automate repetitive workflows, and build practical digital tools. Scope stays grounded in daily team adoption and measurable savings.',
+      sectionId: 'work',
+      sectionLabel: 'View advisory areas',
+      chips: ['Services', '2030 IPO roadmap', 'Book \u20B9501 session']
+    },
+
+    services: {
+      priority: 6,
+      tokens: ['service', 'services', 'offer', 'consulting', 'consultancy', 'pillars', 'advisory', 'help'],
+      phrases: ['what do you do', 'consulting services', 'four pillars', 'areas of work'],
+      reply: 'Deepak Jain\u2019s office works across four areas: **Finance** (debt, cash flow, pricing), **Marketing** (positioning, sales, commercial partnerships), **Renewables** (commercial solar and agrivoltaics), and **IT & AI** (systems and automation). Initial 1-on-1 consultations start at **\u20B9501/-**.',
+      sectionId: 'work',
+      sectionLabel: 'Explore services',
+      chips: ['Find the right service', 'Book \u20B9501 session', 'Case Study 001']
+    },
+
+    case_study: {
+      priority: 8,
+      tokens: ['case', 'tanuj', 'film', 'movie', 'cinema', 'bollywood', '60', 'lakh', 'placement', 'example', 'proof', 'result', 'results'],
+      phrases: ['case study', 'case study 001', '60 lakh', 'product placement', 'film case'],
+      reply: '**Case Study 001:** Tanuj needed **\u20B960 lakh** for an independent film while investor talks had stalled. Applying Rule 78, the plan shifted to **in-film product placement**, bringing in pre-release cash flow without relying solely on private debt.',
+      sectionId: 'cases',
+      sectionLabel: 'Read Case Study 001',
+      chips: ['Rule 78', 'Testimonials', 'Book \u20B9501 session']
+    },
+
+    catalogue: {
+      priority: 8,
+      tokens: ['catalog', 'catalogue', 'products', 'list', 'menu', 'offerings', 'brochure'],
+      phrases: ['whatsapp catalogue', 'view catalogue', 'product list', 'service catalogue'],
+      reply: `You can browse all listed services and offerings directly in the WhatsApp catalogue here: [Open WhatsApp Catalogue](${CATALOGUE_URL}). Tell me which area fits your business if you want a quick recommendation first.`,
+      sectionId: 'work',
+      sectionLabel: 'View work on page',
+      chips: ['Find the right service', 'Book \u20B9501 session', 'Contact details']
+    },
+
+    press: {
+      priority: 8,
+      tokens: ['mint', 'ft', 'financial', 'times', 'free', 'press', 'journal', 'media', 'articles', 'news', 'featured', 'columnist', 'coverage'],
+      phrases: ['financial times', 'free press journal', 'free press', 'mint article', 'press coverage'],
+      reply: 'Deepak Jain\u2019s work and business commentary have been featured in *Mint*, *Financial Times*, and *Free Press Journal*. His writing focuses on practical execution, leadership, and building durable Indian businesses.',
+      sectionId: 'journey',
+      sectionLabel: 'See journey and press',
+      chips: ['About Deepak Jain', 'Breaking Walls book', 'Contact details']
+    },
+
+    contact: {
+      priority: 8,
+      tokens: ['contact', 'vcard', 'vcf', 'save', 'number', 'phone', 'whatsapp', 'linkedin', 'email', 'reach', 'address', 'connect'],
+      phrases: ['reach out', 'contact details', 'save contact', 'phone number', 'email address'],
+      reply: `You can reach Deepak Jain\u2019s office directly:\n- **WhatsApp:** [+91 85912 50348](${WHATSAPP_BASE})\n- **Email:** [${EMAIL_ADDRESS}](mailto:${EMAIL_ADDRESS})\n- **LinkedIn:** [Deepak Jain](${LINKEDIN_URL})\n- **Catalogue:** [WhatsApp Catalogue](${CATALOGUE_URL})`,
+      sectionId: 'contact',
+      sectionLabel: 'Go to Contact section',
+      showCTA: true,
+      chips: ['Book \u20B9501 session', 'Catalogue', 'Careers & internships']
+    },
+
+    credits: {
+      priority: 9,
+      tokens: ['team', 'credit', 'credits', 'made', 'built', 'developer', 'akshat', 'ashna', 'vidhi', 'designer'],
+      phrases: ['who made', 'who built', 'site credits', 'team credits', 'website team'],
+      reply: 'This website was built by:\n- **Akshat Ambast:** Animation and design\n- **Ashna Rana:** Overall structure and content\n- **Vidhi Jain:** Helped with organizing data',
+      sectionId: 'contact',
+      sectionLabel: 'Go to footer',
+      chips: ['About Deepak Jain', 'Services', 'Contact details']
+    },
+
+    solar: {
+      priority: 8,
+      tokens: ['solar', 'agrivoltaics', 'agrivoltaic', '8', 'mw', 'power', 'plant', 'renewable', 'renewables', 'energy', 'farm', 'farmland', 'sunflower', 'captive', 'dream'],
+      phrases: ['8 mw', 'power plant', 'solar plant', 'agrivoltaics power plant', 'dream project'],
+      reply: 'The flagship renewables venture is an **8 MW Agrivoltaics Power Plant** that generates solar power above active farmland so the same acreage produces clean energy and crops. Land is secured and funding sign-off is underway.',
+      sectionId: 'dream',
+      sectionLabel: 'View 8 MW solar project',
+      chips: ['Book \u20B9501 session', '2030 IPO roadmap', 'Services']
+    },
+
+    book: {
+      priority: 8,
+      tokens: ['book', 'author', 'breaking', 'walls', 'legacy', 'women', 'publish', 'publishing', 'read', 'writing', 'write'],
+      phrases: ['breaking walls', 'building legacy', 'breaking walls building legacy', 'the book', 'upcoming book', 'new book', '10 women'],
+      reply: 'Under his pen name **Buddhi**, Deepak Jain is writing *Breaking Walls, Building Legacy*. The book profiles **10 legendary 20th-century Indian women** and distills their work into practical lessons for modern leaders.',
+      sectionId: 'community',
+      sectionLabel: 'See book & community',
+      chips: ['Press coverage', 'About Deepak Jain', 'Gen Z mentoring']
+    },
+
+    mentoring: {
+      priority: 8,
+      tokens: ['gen', 'genz', 'cohort', 'student', 'students', 'mentor', 'mentoring', 'webinar', 'webinars', 'podcast', 'podcasts', 'class', 'classes', 'learn'],
+      phrases: ['gen z', 'gen z cohort', 'online mentoring', 'mentoring cohort'],
+      reply: 'Upcoming community programs include the **Gen Z online mentoring cohort**, executive webinars, and podcasts built around direct, practical business experience. Send a quick note on WhatsApp or email to hear when the next cohort opens.',
+      sectionId: 'community',
+      sectionLabel: 'View community programs',
+      showCTA: true,
+      chips: ['Careers & internships', 'Breaking Walls book', 'Contact details']
+    },
+
+    careers: {
+      priority: 8,
+      tokens: ['intern', 'internship', 'internships', 'job', 'jobs', 'career', 'careers', 'expert', 'experts', 'collaborate', 'partner', 'join', 'hiring', 'resume'],
+      phrases: ['work with', 'subject expert', 'part time', 'join team'],
+      reply: `Deepak Jain\u2019s office welcomes both experienced subject experts and curious interns looking to work on live finance, marketing, solar, and IT projects. Send your background to [${EMAIL_ADDRESS}](mailto:${EMAIL_ADDRESS}) or message [+91 85912 50348](${WHATSAPP_BASE}) on WhatsApp.`,
+      sectionId: 'contact',
+      sectionLabel: 'Go to Contact section',
+      showCTA: true,
+      chips: ['Rule 80', 'Gen Z mentoring', 'Contact details']
+    },
+
+    journey: {
+      priority: 8,
+      tokens: ['journey', 'history', 'timeline', '1968', '1986', '2009', '2030', 'ipo', 'hindustan', 'instruments', 'computer', 'components', 'bhel', 'grasim', 'atomic', 'space', 'listing', 'stock'],
+      phrases: ['hindustan instruments', 'computer components', 'stock market listing', '2030 ipo', 'kc jain', 'k c jain'],
+      reply: 'Four milestones trace the business:\n- **1968:** Hindustan Instruments (supplying BHEL, Grasim, and Space/Atomic Energy)\n- **1986:** Computer Components (founded by K.C. Jain)\n- **2009:** Management Consultancy (CEO turnaround)\n- **2030:** Stock Market Listing (IPO)',
+      sectionId: 'journey',
+      sectionLabel: 'View full timeline',
+      chips: ['About Deepak Jain', '8 MW solar', 'Press coverage']
+    },
+
+    testimonials: {
+      priority: 8,
+      tokens: ['testimonial', 'testimonials', 'review', 'reviews', 'feedback', 'client', 'clients', 'athreya', 'jaishankar', 'kamlesh', 'padhiyar', 'bharat', 'shop'],
+      phrases: ['hr shop international', 'bharat technologies', 'client feedback', 'what clients say'],
+      reply: 'Two client leaders quoted on this page:\n- **Athreya Jaishankar**, MD, HR Shop International\n- **Kamlesh Padhiyar**, CEO, Bharat Technologies and Supplies\nBoth highlight practical clarity, accountability, and measurable business progress over long slide decks.',
+      sectionId: 'cases',
+      sectionLabel: 'Read testimonials',
+      chips: ['Case Study 001', 'Book \u20B9501 session', 'Rule 78']
+    },
+
+    about: {
+      priority: 7,
+      tokens: ['deepak', 'jain', 'who', 'bio', 'background', 'experience', 'founder', 'virasaat'],
+      phrases: ['who is deepak', 'deepak jain', 'about deepak', 'pen name'],
+      reply: '**Deepak Jain** (pen name: **Buddhi**) is an entrepreneur, turnaround consultant, mentor, and author leading the family enterprise alongside his advisory office. His work spans instrumentation, computing, management consultancy, commercial solar, and IT/AI, with features in *Mint*, *Financial Times*, and *Free Press Journal*.',
+      sectionId: 'journey',
+      sectionLabel: 'View Deepak Jain\u2019s journey',
+      chips: ['Journey milestones', 'Press coverage', 'Services', 'Book \u20B9501 session']
+    }
+  };
+
+  // Words ignored during token matching
+  const STOPWORDS = new Set([
+    'a', 'an', 'the', 'is', 'are', 'am', 'was', 'were', 'be', 'been', 'being',
+    'to', 'of', 'in', 'on', 'at', 'by', 'for', 'with', 'about', 'into', 'from',
+    'and', 'or', 'but', 'if', 'then', 'so', 'as', 'that', 'this', 'these', 'those',
+    'i', 'me', 'my', 'mine', 'we', 'our', 'you', 'your', 'he', 'him', 'his', 'she',
+    'her', 'they', 'them', 'their', 'do', 'does', 'did', 'done', 'have', 'has', 'had',
+    'can', 'could', 'will', 'would', 'shall', 'should', 'may', 'might', 'must',
+    'tell', 'give', 'show', 'know', 'want', 'need', 'please', 'thanks', 'thank',
+    'just', 'also', 'very', 'much', 'many', 'some', 'any', 'what', 'whats', 'how',
+    'when', 'where', 'why', 'get', 'got', 'like', 'let', 'lets', 'there', 'here',
+    'all', 'handle', 'work', 'works', 'working', 'offer', 'offered', 'explain', 'say',
+    'does', 'more', 'info', 'information', 'detail', 'details', 'no', 'yes', 'sure', 'ok', 'okay'
+  ]);
+
+  // Suppress redundant/parent intents when a narrower child intent matched
+  const SUPPRESS_WHEN_PRESENT = {
+    rule_78: ['buddhi_rules'],
+    rule_80: ['buddhi_rules'],
+    finance: ['services'],
+    marketing: ['services'],
+    it_ai: ['services'],
+    solar: ['services'],
+    booking: ['book'],
+    journey: ['about'],
+    press: ['about'],
+    case_study: ['marketing']
+  };
+
+  const SECTION_CHIPS = {
+    work: ['Find the right service', 'Services', 'Book \u20B9501 session', 'Catalogue'],
+    framework: ['Rule 78', 'Rule 80', 'Case Study 001', 'Book \u20B9501 session'],
+    cases: ['Case Study 001', 'Testimonials', 'Rule 78', 'Book \u20B9501 session'],
+    journey: ['Journey milestones', 'Press coverage', 'About Deepak Jain', '8 MW solar'],
+    dream: ['8 MW solar', '2030 IPO roadmap', 'Book \u20B9501 session', 'Services'],
+    community: ['Breaking Walls book', 'Gen Z mentoring', 'Press coverage', 'Careers & internships'],
+    contact: ['Book \u20B9501 session', 'Contact details', 'Catalogue', 'Careers & internships']
+  };
+
+  /* ---------------------------------------------------------
+     NLP Normalization, Stemming & Fuzzy Retrieval
+     --------------------------------------------------------- */
+  function normalizeText(text) {
+    return String(text || '')
+      .toLowerCase()
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/\u20B9/g, ' ')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function stemToken(token) {
+    if (/^\d+$/.test(token) || token.length < 4) return token;
+    if (token.endsWith('ies') && token.length > 4) return token.slice(0, -3) + 'y';
+    if (token.endsWith('ing') && token.length > 5) return token.slice(0, -3);
+    if (token.endsWith('ation') && token.length > 7) return token.slice(0, -5);
+    if (token.endsWith('tion') && token.length > 6) return token.slice(0, -4);
+    if (token.endsWith('ment') && token.length > 6) return token.slice(0, -4);
+    if (token.endsWith('ed') && token.length > 5) return token.slice(0, -2);
+    if (/(ses|xes|zes|ches|shes|ces)$/.test(token) && token.length > 4) return token.slice(0, -2);
+    if (token.endsWith('s') && !/(ss|us|is|news)$/.test(token) && token.length > 3) return token.slice(0, -1);
+    return token;
+  }
+
+  function tokenize(normalized) {
+    if (!normalized) return [];
+    const raw = normalized.split(' ').filter(Boolean);
+    return raw.filter((w) => !STOPWORDS.has(w) || /^\d+$/.test(w));
+  }
+
+  function levenshtein(a, b) {
+    const m = a.length;
+    const n = b.length;
+    if (Math.abs(m - n) > 2) return 99;
+    if (m === 0) return n;
+    if (n === 0) return m;
+    const prev = new Array(n + 1);
+    const curr = new Array(n + 1);
+    for (let j = 0; j <= n; j++) prev[j] = j;
+    for (let i = 1; i <= m; i++) {
+      curr[0] = i;
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+      }
+      for (let j = 0; j <= n; j++) prev[j] = curr[j];
+    }
+    return prev[n];
+  }
+
+  function fuzzyMatchToken(queryTok, queryStem, kw) {
+    if (queryTok === kw || queryStem === kw) return 'exact';
+    const kwStem = stemToken(kw);
+    if (queryStem === kwStem && queryStem.length >= 3) return 'stem';
+    // Never fuzzy match numbers or short tokens
+    if (/^\d+$/.test(queryTok) || /^\d+$/.test(kw)) return null;
+    if (queryTok.length < 4 || kw.length < 4) return null;
+
+    // Require matching first letter on 4-char words to avoid false hits like wall/call
+    const minLen = Math.min(queryTok.length, kw.length);
+    if (minLen === 4 && queryTok[0] !== kw[0]) return null;
+    if (Math.abs(queryTok.length - kw.length) > (minLen >= 7 ? 2 : 1)) return null;
+
+    const allowed = minLen >= 7 ? 2 : 1;
+    const d = Math.min(levenshtein(queryTok, kw), levenshtein(queryStem, kwStem));
+    if (d <= allowed) return 'fuzzy';
+    return null;
+  }
+
+  function disambiguateBook(normalized) {
+    const bookingCues = ['session', 'call', 'meeting', 'fee', '501', 'slot', 'appointment', 'schedule', 'consultation', 'consult', 'hire', 'book a', 'to book', 'want to book', 'booking'];
+    const authorBookCues = ['breaking', 'walls', 'legacy', 'women', 'author', 'read', 'write', 'writing', 'publish', 'upcoming', 'new book', 'the book', 'your book', 'novel'];
+    let bookSessionScore = 0;
+    let authorBookScore = 0;
+    for (const cue of bookingCues) {
+      if (normalized.includes(cue)) bookSessionScore += 1;
+    }
+    for (const cue of authorBookCues) {
+      if (normalized.includes(cue)) authorBookScore += 1;
+    }
+    return { bookSessionScore, authorBookScore };
+  }
+
+  function buildResponsePayload(intentKey, extra = {}) {
+    const entry = KNOWLEDGE_BASE[intentKey];
+    if (!entry) return null;
+    return {
+      topic: intentKey,
+      reply: entry.reply,
+      sectionId: extra.sectionId || entry.sectionId || null,
+      sectionLabel: extra.sectionLabel || entry.sectionLabel || null,
+      showBookingForm: Boolean(extra.showBookingForm || entry.showBookingForm),
+      showCTA: Boolean(extra.showCTA || entry.showCTA),
+      prefillChallenge: extra.prefillChallenge || entry.prefillChallenge || '',
+      chips: extra.chips || entry.chips || DEFAULT_CHIPS
+    };
+  }
+
+  function retrieveResponse(rawQuery, context = {}) {
+    const rawTrim = String(rawQuery || '').trim();
+    const lowerRaw = rawTrim.toLowerCase();
+    const normalized = normalizeText(rawTrim);
+    const lastTopic = context.lastTopic || null;
+
+    if (!normalized) {
+      return buildResponsePayload('greeting');
+    }
+
+    // 1. Exact triage option shortcut
+    if (TRIAGE_MAP[lowerRaw]) {
+      return { ...TRIAGE_MAP[lowerRaw] };
+    }
+
+    // 2. Follow-up & context rules
+    if (/\b(other rule|next rule|second rule|another rule|other one)\b/.test(normalized)) {
+      if (lastTopic === 'rule_78') return buildResponsePayload('rule_80');
+      if (lastTopic === 'rule_80') return buildResponsePayload('rule_78');
+      return buildResponsePayload('buddhi_rules');
+    }
+
+    if (/^(tell me more|more|details|more details|go on|elaborate|explain more|what else)$/.test(normalized)) {
+      if (lastTopic && EXPAND_BY_TOPIC[lastTopic]) {
+        return { topic: lastTopic, ...EXPAND_BY_TOPIC[lastTopic] };
+      }
+      if (lastTopic && KNOWLEDGE_BASE[lastTopic]) {
+        const base = buildResponsePayload(lastTopic);
+        base.showBookingForm = true;
+        base.prefillChallenge = CHALLENGE_BY_TOPIC[lastTopic] || '';
+        return base;
+      }
+      return buildResponsePayload('services');
+    }
+
+    if (/^(book it|yes|sure|lets talk|let s talk|go ahead|yes please|book now|okay book|ok book)$/.test(normalized)) {
+      const challenge = (lastTopic && CHALLENGE_BY_TOPIC[lastTopic]) || 'Initial strategy session';
+      return {
+        topic: 'booking',
+        reply: `Happy to set that up. Fill in your details below for the **\u20B9501/-** initial 1-on-1 session and Deepak Jain\u2019s office will confirm your slot.`,
+        showBookingForm: true,
+        showCTA: true,
+        prefillChallenge: challenge,
+        chips: ['Find the right service', 'Rule 78', 'Contact details']
+      };
+    }
+
+    if (/^(how much|what is the cost|whats the cost|cost|fee|fees|price|charges)$/.test(normalized)) {
+      return buildResponsePayload('booking', {
+        prefillChallenge: (lastTopic && CHALLENGE_BY_TOPIC[lastTopic]) || ''
+      });
+    }
+
+    if (/^(contact|reach out|how do i reach|how to reach)$/.test(normalized)) {
+      return buildResponsePayload('contact');
+    }
+
+    // Also catch "rule" followed by "other" when context is rule
+    if (lastTopic === 'rule_78' && /\brule\b/.test(normalized) && /\b(other|next|80)\b/.test(normalized)) {
+      return buildResponsePayload('rule_80');
+    }
+    if (lastTopic === 'rule_80' && /\brule\b/.test(normalized) && /\b(other|next|78)\b/.test(normalized)) {
+      return buildResponsePayload('rule_78');
+    }
+
+    // 3. Score all intents using phrases + tokenized stems + fuzzy Levenshtein
+    const tokens = tokenize(normalized);
+    const tokenSet = tokens.map((t) => ({ raw: t, stem: stemToken(t) }));
+    const { bookSessionScore, authorBookScore } = disambiguateBook(normalized);
+
+    const scored = [];
+    for (const [key, entry] of Object.entries(KNOWLEDGE_BASE)) {
+      let score = 0;
+      let exactOrStemCount = 0;
+      const matchedTokens = new Set();
+
+      // Phrase matches
+      if (entry.phrases) {
+        for (const phrase of entry.phrases) {
+          const normPhrase = normalizeText(phrase);
+          if (!normPhrase) continue;
+          const re = new RegExp(`\\b${normPhrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
+          if (re.test(normalized)) {
+            const wordCount = normPhrase.split(' ').length;
+            score += wordCount >= 2 ? 12 + wordCount * 2 : 9;
+            exactOrStemCount += 1;
+            normPhrase.split(' ').forEach((w) => {
+              if (!STOPWORDS.has(w) || /^\d+$/.test(w)) matchedTokens.add(stemToken(w));
+            });
+          }
+        }
+      }
+
+      // Token + fuzzy matches
+      if (entry.tokens) {
+        const kwList = entry.tokens.map((k) => normalizeText(k)).filter(Boolean);
+        for (const tok of tokenSet) {
+          let bestKind = null;
+          for (const kw of kwList) {
+            const kind = fuzzyMatchToken(tok.raw, tok.stem, kw);
+            if (kind === 'exact') {
+              bestKind = 'exact';
+              break;
+            }
+            if (kind === 'stem' && bestKind !== 'exact') bestKind = 'stem';
+            if (kind === 'fuzzy' && !bestKind) bestKind = 'fuzzy';
+          }
+          if (bestKind) {
+            // Avoid letting bare "book" double-trigger both booking and book
+            if (tok.stem === 'book' && key === 'book' && bookSessionScore > authorBookScore) {
+              continue;
+            }
+            if (tok.stem === 'book' && key === 'booking' && authorBookScore > bookSessionScore) {
+              continue;
+            }
+            if (key === 'it_ai' && tok.stem === 'website' && /\b(who made|who built|this website|this site)\b/.test(normalized)) {
+              continue;
+            }
+            if (bestKind === 'exact') {
+              score += 8;
+              exactOrStemCount += 1;
+            } else if (bestKind === 'stem') {
+              score += 7;
+              exactOrStemCount += 1;
+            } else {
+              score += 5;
+            }
+            matchedTokens.add(tok.stem);
+          }
+        }
+      }
+
+      if (score > 0) {
+        // Explicit disambiguation tie-breaker between booking and book
+        if (key === 'booking' && normalized.includes('book') && authorBookScore === 0) {
+          score += 2;
+        }
+        if (key === 'book' && authorBookScore > 0) {
+          score += 4;
+        }
+        scored.push({ key, score, priority: entry.priority || 1, matchedTokens, exactOrStemCount });
+      }
+    }
+
+    if (scored.length === 0) {
+      return {
+        topic: lastTopic,
+        reply: 'I did not catch a specific topic there. I can help with **Finance & debt**, **Marketing & funding**, **8 MW solar**, **IT & AI**, **Rule 78 / Rule 80**, **Case Study 001**, or booking the **\u20B9501/-** session.',
+        chips: ['Find the right service', 'Services', 'Book \u20B9501 session', 'Rule 78']
+      };
+    }
+
+    scored.sort((a, b) => (b.score - a.score) || (b.priority - a.priority));
+
+    // Drop greeting if any real intent matched
+    const nonGreeting = scored.filter((item) => item.key !== 'greeting');
+    const pool = nonGreeting.length > 0 ? nonGreeting : scored;
+
+    // Suppress redundant parent intents only when the narrower intent scored at least as strongly
+    const topPool = pool.slice(0, 4);
+    const filtered = pool.filter((item) => {
+      for (const activeItem of topPool) {
+        if (activeItem.key === item.key) continue;
+        const suppressed = SUPPRESS_WHEN_PRESENT[activeItem.key];
+        if (suppressed && suppressed.includes(item.key) && activeItem.score >= item.score) {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    const primary = filtered[0] || pool[0];
+
+    // Check for genuine multi-intent query (two distinct topics with disjoint matched tokens)
+    const secondary = filtered.find((candidate) => {
+      if (candidate.key === primary.key) return false;
+      if (candidate.key === 'greeting' || candidate.key === 'triage') return false;
+      if (primary.key === 'greeting' || primary.key === 'triage') return false;
+      if (candidate.score < 8 || candidate.exactOrStemCount < 1) return false;
+
+      // Ensure at least one matched token is unique to secondary
+      let uniqueCount = 0;
+      for (const tok of candidate.matchedTokens) {
+        if (!primary.matchedTokens.has(tok)) uniqueCount += 1;
+      }
+      return uniqueCount >= 1;
+    });
+
+    if (secondary) {
+      const p1 = buildResponsePayload(primary.key);
+      const p2 = buildResponsePayload(secondary.key);
+      return {
+        topic: primary.key,
+        topics: [primary.key, secondary.key],
+        reply: `${p1.reply}\n\n${p2.reply}`,
+        sectionId: p1.sectionId || p2.sectionId || null,
+        sectionLabel: p1.sectionId ? p1.sectionLabel : p2.sectionLabel,
+        showBookingForm: Boolean(p1.showBookingForm || p2.showBookingForm),
+        showCTA: Boolean(p1.showCTA || p2.showCTA),
+        prefillChallenge: p1.prefillChallenge || p2.prefillChallenge || '',
+        chips: p1.chips || DEFAULT_CHIPS
+      };
+    }
+
+    return buildResponsePayload(primary.key);
+  }
+
+  /* ---------------------------------------------------------
+     Safe HTML Escaping & Markdown Formatting
+     --------------------------------------------------------- */
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function isSafeUrl(url) {
+    return /^(https?:\/\/|mailto:|#)/i.test(String(url || '').trim());
+  }
+
+  function formatInline(escapedText) {
+    let out = escapedText;
+    // Links restricted to safe schemes
+    out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (match, label, rawUrl) => {
+      const decoded = rawUrl.replace(/&amp;/g, '&');
+      if (!isSafeUrl(decoded)) return label;
+      const safeHref = escapeHtml(decoded);
+      const isExternal = /^https?:\/\//i.test(decoded);
+      const attrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+      return `<a href="${safeHref}"${attrs}>${label}</a>`;
+    });
+    // Bold then italic
+    out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    return out;
+  }
+
+  function formatMarkdown(rawText) {
+    const escaped = escapeHtml(rawText);
+    const lines = escaped.split('\n');
+    const html = [];
+    let listType = null;
+
+    const closeList = () => {
+      if (listType) {
+        html.push(`</${listType}>`);
+        listType = null;
+      }
+    };
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) {
+        closeList();
+        continue;
+      }
+      if (/^-\s+/.test(line)) {
+        if (listType !== 'ul') {
+          closeList();
+          html.push('<ul>');
+          listType = 'ul';
+        }
+        html.push(`<li>${formatInline(line.replace(/^-\s+/, ''))}</li>`);
+      } else if (/^\d+\.\s+/.test(line)) {
+        if (listType !== 'ol') {
+          closeList();
+          html.push('<ol>');
+          listType = 'ol';
+        }
+        html.push(`<li>${formatInline(line.replace(/^\d+\.\s+/, ''))}</li>`);
+      } else {
+        closeList();
+        html.push(`<p>${formatInline(line)}</p>`);
+      }
+    }
+
+    closeList();
+    return html.join('');
+  }
+
+  /* ---------------------------------------------------------
+     Widget Controller
+     --------------------------------------------------------- */
   class BuddhiChatbot {
     constructor() {
-      this.soundEnabled = true;
+      this.soundEnabled = false;
       this.isTyping = false;
+      this.hasUserSentMessage = false;
+      this.lastTopic = null;
+      this.lastTriggerEl = null;
+      this.resetConfirmTimer = null;
       this.recognition = null;
+      this.speakingBtn = null;
+
       this.initSpeechRecognition();
-      this.initUI();
+      this.buildDOM();
       this.bindEvents();
-      this.loadHistory();
-      this.initProactiveWelcome();
-      this.initScrollAwareSuggestions();
+      this.loadSession();
+      this.initSectionObserver();
+      this.exposeBridge();
     }
 
     initSpeechRecognition() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SpeechRecognition) {
+      if (!SpeechRecognition) return;
+      try {
         this.recognition = new SpeechRecognition();
         this.recognition.continuous = false;
         this.recognition.interimResults = false;
         this.recognition.lang = 'en-IN';
+      } catch (err) {
+        this.recognition = null;
       }
     }
 
-    initUI() {
-      // 1. Proactive Welcome Toast (Floating above launcher)
-      const toast = document.createElement('div');
-      toast.id = 'buddhi-welcome-toast';
-      toast.className = 'is-hidden';
-      toast.innerHTML = `
-        <div class="toast-avatar-box">
-          ${BUDDHI_AVATAR_SVG}
-          <span class="toast-online-dot"></span>
-        </div>
-        <div class="toast-content">
-          <div class="toast-header-row">
-            <span class="toast-name">Buddhi <span class="toast-badge">AI Advisor</span></span>
-            <button type="button" class="toast-close-btn" id="buddhi-toast-close" title="Dismiss">✕</button>
-          </div>
-          <div class="toast-body" id="buddhi-toast-text">
-            👋 Welcome! Need guidance on Debt, Marketing, or our ₹501 strategy session?
-          </div>
-          <button type="button" class="toast-action-btn" id="buddhi-toast-open">
-            💬 Chat with Buddhi
-          </button>
-        </div>
-      `;
-      document.body.appendChild(toast);
+    monogramMarkup(extraClass) {
+      return `<span class="buddhi-monogram ${extraClass}" aria-hidden="true">B</span>`;
+    }
 
-      // 2. Floating Launcher Button
+    buildDOM() {
+      // Bottom-right pill launcher
       const launcher = document.createElement('button');
       launcher.id = 'buddhi-chat-launcher';
       launcher.type = 'button';
-      launcher.setAttribute('aria-label', 'Open Buddhi AI Assistant');
+      launcher.setAttribute('aria-label', 'Ask Buddhi');
+      launcher.setAttribute('aria-expanded', 'false');
+      launcher.setAttribute('aria-controls', 'buddhi-chat-window');
       launcher.innerHTML = `
-        <span class="chat-badge-pulse"></span>
-        <div class="launcher-avatar-svg">
-          ${BUDDHI_AVATAR_SVG}
-        </div>
-        <div class="launcher-close-icon">✕</div>
-        <span class="launcher-tooltip">Ask Buddhi · AI Advisor</span>
+        <span class="buddhi-launcher-avatar-wrap">
+          ${this.monogramMarkup('buddhi-launcher-avatar')}
+          <span class="buddhi-status-dot" aria-hidden="true"></span>
+        </span>
+        <span class="buddhi-launcher-close-badge">${ICONS.close}</span>
+        <span class="buddhi-launcher-label">Ask Buddhi</span>
       `;
       document.body.appendChild(launcher);
 
-      // 3. Chat Window
-      const windowEl = document.createElement('div');
-      windowEl.id = 'buddhi-chat-window';
-      windowEl.setAttribute('aria-hidden', 'true');
-      windowEl.innerHTML = `
-        <div class="chat-header">
-          <div class="chat-header-info">
-            <div class="chat-avatar-frame">
-              ${BUDDHI_AVATAR_SVG}
-              <span class="chat-avatar-status"></span>
+      // Chat dialog
+      const dialog = document.createElement('div');
+      dialog.id = 'buddhi-chat-window';
+      dialog.setAttribute('role', 'dialog');
+      dialog.setAttribute('aria-label', 'Buddhi assistant');
+      dialog.setAttribute('aria-modal', 'false');
+      dialog.setAttribute('aria-hidden', 'true');
+      dialog.innerHTML = `
+        <header class="buddhi-header">
+          <div class="buddhi-header-info">
+            <div class="buddhi-header-avatar-wrap">
+              ${this.monogramMarkup('buddhi-header-avatar')}
+              <span class="buddhi-header-status" aria-hidden="true"></span>
             </div>
-            <div class="chat-header-text">
-              <h3>Buddhi <span style="font-size:0.75rem; color:#E4C784;">AI</span></h3>
-              <p>Deepak Jain Strategy Hub · ₹501 Advisory</p>
+            <div class="buddhi-header-text">
+              <h2 class="buddhi-header-title">Buddhi</h2>
+              <p class="buddhi-header-subtitle">Deepak Jain\u2019s office</p>
             </div>
           </div>
-          <div class="chat-header-actions">
-            <button class="chat-header-btn" id="buddhi-chat-sound" title="Toggle audio chime">🔔</button>
-            <button class="chat-header-btn" id="buddhi-chat-clear" title="Clear chat history">🗑️</button>
-            <button class="chat-header-btn" id="buddhi-chat-close" title="Close chat">✕</button>
+          <div class="buddhi-header-actions">
+            <button type="button" class="buddhi-icon-btn" id="buddhi-sound-btn" aria-label="Toggle notification sound" aria-pressed="false" title="Sound off">
+              ${ICONS.soundOff}
+            </button>
+            <button type="button" class="buddhi-icon-btn" id="buddhi-reset-btn" aria-label="Reset conversation" title="Reset chat">
+              ${ICONS.reset}
+            </button>
+            <button type="button" class="buddhi-icon-btn" id="buddhi-close-btn" aria-label="Close Buddhi assistant" title="Close">
+              ${ICONS.close}
+            </button>
           </div>
-        </div>
+        </header>
 
-        <div class="chat-messages" id="buddhi-chat-messages">
-          <!-- Dynamic conversation rows -->
-        </div>
+        <div class="buddhi-messages" id="buddhi-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
 
-        <div class="chat-suggestions" id="buddhi-chat-suggestions">
-          <button type="button" class="suggestion-pill" data-prompt="What consulting services do you offer?">💼 Services</button>
-          <button type="button" class="suggestion-pill" data-prompt="Tell me about Deepak Jain and his experience">👤 Deepak Jain</button>
-          <button type="button" class="suggestion-pill" data-prompt="What are the Buddhi Framework rules?">📜 Buddhi Rules</button>
-          <button type="button" class="suggestion-pill" data-prompt="How do I book a consultation? What is the fee?">🤝 Book Session (₹501)</button>
-          <button type="button" class="suggestion-pill" data-prompt="Tell me about the 8 MW Agrivoltaics power plant">⚡ 8 MW Solar</button>
-          <button type="button" class="suggestion-pill" data-prompt="What is the new book in the works?">📖 Breaking Walls</button>
-          <button type="button" class="suggestion-pill" data-prompt="Tell me about Case Study 001 with Tanuj">🎬 Film Case Study</button>
-        </div>
+        <div class="buddhi-suggestions" id="buddhi-suggestions" role="group" aria-label="Suggested prompts"></div>
 
-        <form class="chat-input-area" id="buddhi-chat-form">
-          <button type="button" class="chat-mic-btn" id="buddhi-mic-btn" title="Speak to Buddhi (Voice Input)">
-            🎤
+        <form class="buddhi-input-area" id="buddhi-form" novalidate>
+          <button type="button" class="buddhi-mic-btn" id="buddhi-mic-btn" aria-label="Voice input" title="Speak a question">
+            ${ICONS.mic}
           </button>
-          <input type="text" class="chat-input" id="buddhi-chat-input" placeholder="Ask Buddhi about finance, rules, booking..." autocomplete="off" required />
-          <button type="submit" class="chat-send-btn" id="buddhi-chat-send" aria-label="Send message">
-            <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          <input type="text" class="buddhi-input" id="buddhi-input" placeholder="Ask about fees, rules, or solar" autocomplete="off" aria-label="Message Buddhi" />
+          <button type="submit" class="buddhi-send-btn" id="buddhi-send-btn" aria-label="Send message">
+            ${ICONS.send}
           </button>
         </form>
-        <div class="chat-footer-note">Buddhi Strategy Framework · Powered by 40+ Years of Business Experience</div>
+        <div class="buddhi-footer-note">Initial 1-on-1 session: \u20B9501/- &middot; WhatsApp +91 85912 50348</div>
       `;
-      document.body.appendChild(windowEl);
-
-      this.toast = toast;
-      this.toastClose = toast.querySelector('#buddhi-toast-close');
-      this.toastOpen = toast.querySelector('#buddhi-toast-open');
-      this.toastText = toast.querySelector('#buddhi-toast-text');
+      document.body.appendChild(dialog);
 
       this.launcher = launcher;
-      this.window = windowEl;
-      this.messagesContainer = windowEl.querySelector('#buddhi-chat-messages');
-      this.suggestionsContainer = windowEl.querySelector('#buddhi-chat-suggestions');
-      this.input = windowEl.querySelector('#buddhi-chat-input');
-      this.form = windowEl.querySelector('#buddhi-chat-form');
-      this.soundBtn = windowEl.querySelector('#buddhi-chat-sound');
-      this.clearBtn = windowEl.querySelector('#buddhi-chat-clear');
-      this.closeBtn = windowEl.querySelector('#buddhi-chat-close');
-      this.micBtn = windowEl.querySelector('#buddhi-mic-btn');
-    }
+      this.launcherLabel = launcher.querySelector('.buddhi-launcher-label');
+      this.dialog = dialog;
+      this.messagesEl = dialog.querySelector('#buddhi-messages');
+      this.suggestionsEl = dialog.querySelector('#buddhi-suggestions');
+      this.form = dialog.querySelector('#buddhi-form');
+      this.input = dialog.querySelector('#buddhi-input');
+      this.sendBtn = dialog.querySelector('#buddhi-send-btn');
+      this.soundBtn = dialog.querySelector('#buddhi-sound-btn');
+      this.resetBtn = dialog.querySelector('#buddhi-reset-btn');
+      this.closeBtn = dialog.querySelector('#buddhi-close-btn');
+      this.micBtn = dialog.querySelector('#buddhi-mic-btn');
 
-    initProactiveWelcome() {
-      // Don't show toast if user has previously dismissed it this session or opened chat
-      const dismissed = sessionStorage.getItem('buddhi_toast_dismissed');
-      const chatOpened = sessionStorage.getItem('buddhi_chat_opened');
-
-      if (!dismissed && !chatOpened) {
-        setTimeout(() => {
-          if (!this.window.classList.contains('is-open') && sessionStorage.getItem('buddhi_toast_dismissed') !== 'true') {
-            const hour = new Date().getHours();
-            let salutation = 'Good day';
-            if (hour < 12) salutation = 'Good morning';
-            else if (hour < 17) salutation = 'Good afternoon';
-            else salutation = 'Good evening';
-
-            this.toastText.innerHTML = `👋 <strong>${salutation}!</strong> I'm <strong>Buddhi</strong>, Deepak Jain's strategy advisor. Exploring debt relief, marketing, or our ₹501 consultation?`;
-            this.toast.classList.remove('is-hidden');
-            this.toast.classList.add('is-visible');
-            this.toast.style.display = 'flex';
-            this.playChime();
-          }
-        }, 2600);
-      }
-    }
-
-    initScrollAwareSuggestions() {
-      const sectionChipsMap = {
-        'results': ['🎬 Film Case Study (₹60L)', '📜 Rule No. 78', '💼 Debt Restructuring'],
-        'author': ['📖 Deepak\'s Writing', '📰 Mint & Financial Times', '👤 About Deepak'],
-        'book': ['📖 Who are the 10 women?', 'Author Buddhi', 'Publication Plan'],
-        'journey': ['🏛️ Hindustan Instruments (1968)', '⚡ 2030 IPO Roadmap', '👤 Deepak Jain Bio'],
-        'buddhi': ['📜 Rule No. 78', '📜 Rule No. 80', 'Four Pillars', '🤝 Book Session'],
-        'coming-soon': ['🎓 Join Gen Z Cohort', '🎙️ Podcasts & Webinars', '🤝 Contact Desk'],
-        'contact': ['🤝 Book ₹501 Consultation', '💬 WhatsApp Desk', '👥 Careers & Internships'],
-        'dream': ['⚡ What is Agrivoltaics?', '☀️ Cost of 8 MW Plant', '🤝 Book ₹501 Session']
-      };
-
-      if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting && !this.isTyping) {
-              const secId = entry.target.id;
-              if (sectionChipsMap[secId]) {
-                this.updateSuggestions(sectionChipsMap[secId]);
-              }
-            }
-          });
-        }, { threshold: 0.35 });
-
-        Object.keys(sectionChipsMap).forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) observer.observe(el);
-        });
+      if (!this.recognition && this.micBtn) {
+        this.micBtn.style.display = 'none';
       }
     }
 
     bindEvents() {
-      // Toast triggers
-      this.toastOpen.addEventListener('click', (e) => {
-        this.dismissToast(e);
-        this.toggleChat(true);
-      });
-      this.toastClose.addEventListener('click', (e) => this.dismissToast(e));
-      this.toastClose.addEventListener('touchend', (e) => this.dismissToast(e));
-
-      // Toggle chat
       this.launcher.addEventListener('click', () => {
-        this.dismissToast();
-        this.toggleChat();
-      });
-      this.closeBtn.addEventListener('click', (e) => {
-        if (e) {
-          e.preventDefault();
-          e.stopPropagation();
+        if (this.isOpen()) {
+          this.close();
+        } else {
+          this.open(this.launcher);
         }
-        this.toggleChat(false);
-      });
-      this.closeBtn.addEventListener('touchend', (e) => {
-        if (e) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-        this.toggleChat(false);
       });
 
-      // Sound toggle
+      this.closeBtn.addEventListener('click', () => this.close());
+
       this.soundBtn.addEventListener('click', () => {
         this.soundEnabled = !this.soundEnabled;
-        this.soundBtn.textContent = this.soundEnabled ? '🔔' : '🔕';
-        this.soundBtn.title = this.soundEnabled ? 'Sound enabled' : 'Sound muted';
+        this.soundBtn.setAttribute('aria-pressed', String(this.soundEnabled));
+        this.soundBtn.title = this.soundEnabled ? 'Sound on' : 'Sound off';
+        this.soundBtn.innerHTML = this.soundEnabled ? ICONS.soundOn : ICONS.soundOff;
+        if (this.soundEnabled) this.playChime();
       });
 
-      // Clear history
-      this.clearBtn.addEventListener('click', () => {
-        if (confirm('Clear chat history with Buddhi?')) {
-          sessionStorage.removeItem('buddhi_chat_history');
-          this.messagesContainer.innerHTML = '';
-          this.sendGreeting();
-        }
+      this.resetBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.handleResetTap();
       });
 
-      // Form submission
       this.form.addEventListener('submit', (e) => {
         e.preventDefault();
         const text = this.input.value.trim();
         if (!text || this.isTyping) return;
-        this.handleUserMessage(text);
         this.input.value = '';
+        this.submitUserMessage(text);
       });
 
-      // Voice Input (Microphone)
+      this.suggestionsEl.addEventListener('click', (e) => {
+        const chip = e.target.closest('.buddhi-chip');
+        if (!chip || this.isTyping) return;
+        const prompt = chip.getAttribute('data-prompt') || chip.textContent.trim();
+        if (prompt) this.submitUserMessage(prompt);
+      });
+
       if (this.recognition && this.micBtn) {
         this.recognition.onstart = () => {
           this.micBtn.classList.add('is-listening');
-          this.input.placeholder = 'Listening to you...';
+          this.micBtn.setAttribute('aria-label', 'Stop voice input');
+          this.input.placeholder = 'Listening...';
         };
         this.recognition.onend = () => {
           this.micBtn.classList.remove('is-listening');
-          this.input.placeholder = 'Ask Buddhi about finance, rules, booking...';
+          this.micBtn.setAttribute('aria-label', 'Voice input');
+          this.input.placeholder = 'Ask about services, rules, solar, or booking';
         };
         this.recognition.onresult = (event) => {
-          const transcript = event.results[0][0].transcript;
+          const transcript = event.results && event.results[0] && event.results[0][0]
+            ? event.results[0][0].transcript
+            : '';
           if (transcript) {
-            this.input.value = transcript;
-            this.handleUserMessage(transcript);
-            this.input.value = '';
+            this.submitUserMessage(transcript);
           }
         };
         this.recognition.onerror = () => {
           this.micBtn.classList.remove('is-listening');
-          this.input.placeholder = 'Ask Buddhi about finance, rules, booking...';
+          this.input.placeholder = 'Ask about services, rules, solar, or booking';
         };
-
         this.micBtn.addEventListener('click', () => {
           try {
             if (this.micBtn.classList.contains('is-listening')) {
@@ -454,442 +1016,665 @@
             } else {
               this.recognition.start();
             }
-          } catch (e) {
-            console.error('Speech recognition error:', e);
+          } catch (err) {
+            this.micBtn.classList.remove('is-listening');
           }
         });
-      } else if (this.micBtn) {
-        this.micBtn.style.display = 'none';
       }
 
-      // Dynamic suggestion pills delegation
-      this.suggestionsContainer.addEventListener('click', (e) => {
-        const pill = e.target.closest('.suggestion-pill');
-        if (pill && !this.isTyping) {
-          const prompt = pill.getAttribute('data-prompt') || pill.textContent.trim();
-          this.handleUserMessage(prompt);
+      // Cancel inline reset confirmation when clicking outside the reset button
+      document.addEventListener('click', (e) => {
+        if (this.resetBtn.getAttribute('data-confirm') === 'true' && !this.resetBtn.contains(e.target)) {
+          this.clearResetConfirm();
         }
       });
 
-      // Escape key to close
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          if (this.window.classList.contains('is-open')) {
-            this.toggleChat(false);
+      // Delegated triggers across the page
+      document.addEventListener('click', (e) => {
+        const promptEl = e.target.closest('[data-buddhi-prompt]');
+        if (promptEl) {
+          e.preventDefault();
+          const promptText = promptEl.getAttribute('data-buddhi-prompt');
+          if (promptText) {
+            this.ask(promptText, promptEl);
+          } else {
+            this.open(promptEl);
           }
+          return;
+        }
+        const openEl = e.target.closest('[data-buddhi-open]');
+        if (openEl) {
+          e.preventDefault();
+          this.open(openEl);
+        }
+      });
+
+      // Escape key closes chat and restores focus
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && this.isOpen()) {
+          e.preventDefault();
+          this.close();
         }
       });
     }
 
-    dismissToast(e) {
-      if (e) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-      if (!this.toast) return;
-      this.toast.classList.remove('is-visible');
-      this.toast.classList.add('is-hidden');
-      this.toast.style.display = 'none';
-      sessionStorage.setItem('buddhi_toast_dismissed', 'true');
+    exposeBridge() {
+      window.BuddhiChat = {
+        open: () => this.open(document.activeElement),
+        close: () => this.close(),
+        ask: (promptText) => this.ask(promptText, document.activeElement)
+      };
     }
 
-    toggleChat(forceState) {
-      const isOpen = forceState !== undefined ? forceState : !this.window.classList.contains('is-open');
-      if (isOpen) {
-        this.dismissToast();
-        this.window.classList.add('is-open');
-        this.launcher.classList.add('is-active');
-        this.window.setAttribute('aria-hidden', 'false');
-        sessionStorage.setItem('buddhi_chat_opened', 'true');
-        setTimeout(() => this.input.focus(), 150);
-      } else {
-        this.window.classList.remove('is-open');
-        this.launcher.classList.remove('is-active');
-        this.window.setAttribute('aria-hidden', 'true');
+    isOpen() {
+      return this.dialog.classList.contains('is-open');
+    }
+
+    open(triggerEl) {
+      if (triggerEl && triggerEl instanceof HTMLElement && triggerEl !== document.body) {
+        this.lastTriggerEl = triggerEl;
+      } else if (!this.lastTriggerEl) {
+        this.lastTriggerEl = this.launcher;
       }
+      this.dialog.classList.add('is-open');
+      this.dialog.setAttribute('aria-hidden', 'false');
+      this.launcher.classList.add('is-active');
+      this.launcher.setAttribute('aria-expanded', 'true');
+      this.launcher.setAttribute('aria-label', 'Close Buddhi');
+      this.launcherLabel.textContent = 'Close';
+      window.setTimeout(() => {
+        if (this.isOpen()) this.input.focus();
+      }, 60);
+    }
+
+    close() {
+      this.clearResetConfirm();
+      if (typeof window.speechSynthesis !== 'undefined') {
+        window.speechSynthesis.cancel();
+      }
+      this.dialog.classList.remove('is-open');
+      this.dialog.setAttribute('aria-hidden', 'true');
+      this.launcher.classList.remove('is-active');
+      this.launcher.setAttribute('aria-expanded', 'false');
+      this.launcher.setAttribute('aria-label', 'Ask Buddhi');
+      this.launcherLabel.textContent = 'Ask Buddhi';
+
+      const target = (this.lastTriggerEl && document.contains(this.lastTriggerEl))
+        ? this.lastTriggerEl
+        : this.launcher;
+      target.focus();
+    }
+
+    ask(promptText, triggerEl) {
+      const clean = String(promptText || '').trim();
+      this.open(triggerEl);
+      if (!clean) return;
+      if (this.isTyping) {
+        window.setTimeout(() => this.submitUserMessage(clean), 200);
+      } else {
+        this.submitUserMessage(clean);
+      }
+    }
+
+    handleResetTap() {
+      if (this.resetBtn.getAttribute('data-confirm') !== 'true') {
+        this.resetBtn.setAttribute('data-confirm', 'true');
+        this.resetBtn.classList.add('is-confirm');
+        this.resetBtn.textContent = 'Clear?';
+        this.resetBtn.setAttribute('aria-label', 'Tap again to clear conversation');
+        window.clearTimeout(this.resetConfirmTimer);
+        this.resetConfirmTimer = window.setTimeout(() => this.clearResetConfirm(), 4000);
+        return;
+      }
+
+      this.clearResetConfirm();
+      if (typeof window.speechSynthesis !== 'undefined') {
+        window.speechSynthesis.cancel();
+      }
+      try {
+        sessionStorage.removeItem(SESSION_HISTORY_KEY);
+        sessionStorage.removeItem(SESSION_CONTEXT_KEY);
+      } catch (err) {
+        // Ignore storage errors in restricted contexts
+      }
+      this.hasUserSentMessage = false;
+      this.lastTopic = null;
+      this.messagesEl.innerHTML = '';
+      this.sendGreeting(true);
+    }
+
+    clearResetConfirm() {
+      window.clearTimeout(this.resetConfirmTimer);
+      this.resetBtn.removeAttribute('data-confirm');
+      this.resetBtn.classList.remove('is-confirm');
+      this.resetBtn.innerHTML = ICONS.reset;
+      this.resetBtn.setAttribute('aria-label', 'Reset conversation');
     }
 
     playChime() {
       if (!this.soundEnabled) return;
       try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContext) return;
-        const ctx = new AudioContext();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(659.25, ctx.currentTime); // E5
-        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12); // A5
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.11);
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.26);
-      } catch (e) {}
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (err) {
+        // Ignore autoplay or Web Audio restrictions
+      }
     }
 
-    speakText(rawText) {
+    toggleSpeech(text, btn) {
       if (!('speechSynthesis' in window)) return;
+      if (this.speakingBtn === btn && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        btn.classList.remove('is-speaking');
+        this.speakingBtn = null;
+        return;
+      }
       window.speechSynthesis.cancel();
-      const plain = rawText.replace(/[*_#`[\]()]/g, '');
+      if (this.speakingBtn) {
+        this.speakingBtn.classList.remove('is-speaking');
+      }
+      const plain = String(text || '')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/[*_`#>]/g, '');
       const utterance = new SpeechSynthesisUtterance(plain);
       utterance.lang = 'en-IN';
-      utterance.rate = 1.0;
+      utterance.rate = 0.98;
+      utterance.onend = () => {
+        btn.classList.remove('is-speaking');
+        if (this.speakingBtn === btn) this.speakingBtn = null;
+      };
+      utterance.onerror = () => {
+        btn.classList.remove('is-speaking');
+        if (this.speakingBtn === btn) this.speakingBtn = null;
+      };
+      this.speakingBtn = btn;
+      btn.classList.add('is-speaking');
       window.speechSynthesis.speak(utterance);
     }
 
-    loadHistory() {
-      const saved = sessionStorage.getItem('buddhi_chat_history');
-      if (saved) {
-        try {
-          const msgs = JSON.parse(saved);
-          if (msgs.length === 0) {
-            this.sendGreeting();
-          } else {
-            msgs.forEach((m) => this.renderMessage(m.sender, m.text, m.meta, false));
+    initSectionObserver() {
+      if (!('IntersectionObserver' in window)) return;
+      const observer = new IntersectionObserver((entries) => {
+        if (this.hasUserSentMessage || this.isTyping) return;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const chips = SECTION_CHIPS[entry.target.id];
+          if (chips) {
+            this.renderChips(chips);
+            break;
           }
-        } catch (e) {
-          this.sendGreeting();
         }
-      } else {
-        this.sendGreeting();
-      }
+      }, { threshold: 0.35 });
+
+      Object.keys(SECTION_CHIPS).forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+      });
     }
 
-    saveHistory(sender, text, meta = {}) {
+    loadSession() {
+      let messages = [];
       try {
-        const saved = sessionStorage.getItem('buddhi_chat_history');
-        const msgs = saved ? JSON.parse(saved) : [];
-        msgs.push({ sender, text, meta, time: new Date().toISOString() });
-        sessionStorage.setItem('buddhi_chat_history', JSON.stringify(msgs));
-      } catch (e) {}
-    }
-
-    sendGreeting() {
-      const { reply, chips } = KNOWLEDGE_BASE.greetings.handler();
-      this.renderMessage('bot', reply, { chips }, true);
-    }
-
-    handleUserMessage(text) {
-      this.renderMessage('user', text, {}, true);
-      this.saveHistory('user', text);
-
-      // Typing animation
-      const typingEl = this.showTyping();
-      this.isTyping = true;
-
-      setTimeout(() => {
-        typingEl.remove();
-        const response = this.generateResponse(text);
-        this.isTyping = false;
-        this.renderTypewriterBotMessage(response.reply, response);
-        this.saveHistory('bot', response.reply, response);
-        this.playChime();
-
-        if (response.chips) {
-          this.updateSuggestions(response.chips);
+        const rawHistory = sessionStorage.getItem(SESSION_HISTORY_KEY);
+        if (rawHistory) {
+          const parsed = JSON.parse(rawHistory);
+          if (Array.isArray(parsed)) messages = parsed;
         }
-      }, 550);
-    }
-
-    updateSuggestions(chips) {
-      if (!chips || !chips.length) return;
-      this.suggestionsContainer.innerHTML = chips
-        .map((chip) => `<button type="button" class="suggestion-pill" data-prompt="${chip}">${chip}</button>`)
-        .join('');
-    }
-
-    generateResponse(rawQuery) {
-      const q = rawQuery.toLowerCase().trim();
-
-      // Check special interactive booking triggers
-      if (q.includes('book') || q.includes('501') || q.includes('appointment') || q.includes('schedule') || q.includes('hire')) {
-        return {
-          reply: KNOWLEDGE_BASE.booking_contact.reply,
-          showBookingForm: true,
-          showCTA: true,
-          chips: ['Send on WhatsApp', 'Email ceo4wisdom@gmail.com', '💼 View Services']
-        };
-      }
-
-      // Check keyword triggers across knowledge base with scoring
-      let bestMatch = null;
-      let maxScore = 0;
-
-      for (const [key, category] of Object.entries(KNOWLEDGE_BASE)) {
-        if (!category.triggers) continue;
-        let score = 0;
-        for (const trigger of category.triggers) {
-          if (q === trigger) {
-            score += 15;
-          } else if (q.includes(trigger)) {
-            score += trigger.split(' ').length * 3;
+        const rawContext = sessionStorage.getItem(SESSION_CONTEXT_KEY);
+        if (rawContext) {
+          const ctx = JSON.parse(rawContext);
+          if (ctx && typeof ctx === 'object') {
+            this.lastTopic = typeof ctx.lastTopic === 'string' ? ctx.lastTopic : null;
+            this.hasUserSentMessage = Boolean(ctx.hasUserSentMessage);
           }
         }
-        if (score > maxScore) {
-          maxScore = score;
-          bestMatch = category;
+      } catch (err) {
+        messages = [];
+      }
+
+      if (messages.length === 0) {
+        this.sendGreeting(false);
+        return;
+      }
+
+      let lastChips = DEFAULT_CHIPS;
+      for (const msg of messages) {
+        if (!msg || typeof msg.text !== 'string') continue;
+        this.renderMessage(msg.sender === 'user' ? 'user' : 'bot', msg.text, msg.meta || {}, msg.time);
+        if (msg.sender === 'bot' && msg.meta && Array.isArray(msg.meta.chips) && msg.meta.chips.length > 0) {
+          lastChips = msg.meta.chips;
         }
       }
-
-      if (bestMatch && maxScore > 0) {
-        const reply = typeof bestMatch.reply === 'function' ? bestMatch.reply() : (bestMatch.reply || (bestMatch.handler && bestMatch.handler().reply));
-        return {
-          reply,
-          sectionId: bestMatch.sectionId,
-          sectionLabel: bestMatch.sectionLabel,
-          showBookingForm: bestMatch.showBookingForm,
-          showCTA: bestMatch.showCTA,
-          chips: bestMatch.chips || ['💼 Services', '📜 Buddhi Rules', '🤝 Book Session (₹501)']
-        };
-      }
-
-      // Smart dynamic fallback
-      return {
-        reply: `Thank you for asking. Deepak Jain and the **Buddhi Framework** specialize in practical, results-driven solutions across **Finance & Debt Restructuring**, **Marketing**, **Renewables (Solar)**, and **IT/AI**.\n\nEvery engagement starts with understanding your exact numbers and bottleneck. Would you like to:\n- Discuss your business challenge directly in a **₹501/- strategy session**?\n- Explore our **Buddhi Framework Rules**?\n- Or review **Case Study 001**?`,
-        showBookingForm: true,
-        showCTA: true,
-        chips: ['🤝 Book ₹501 Session', '📜 Buddhi Rules', 'Case Study 001', '☀️ 8 MW Solar Plant']
-      };
+      this.renderChips(lastChips);
+      this.scrollToBottom();
     }
 
-    renderTypewriterBotMessage(fullText, meta = {}) {
-      const row = document.createElement('div');
-      row.className = 'msg-row bot';
+    persistMessage(sender, text, meta, timeIso) {
+      try {
+        const raw = sessionStorage.getItem(SESSION_HISTORY_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        const safeList = Array.isArray(list) ? list : [];
+        safeList.push({ sender, text, meta, time: timeIso });
+        // Keep session storage bounded
+        const trimmed = safeList.slice(-60);
+        sessionStorage.setItem(SESSION_HISTORY_KEY, JSON.stringify(trimmed));
+        sessionStorage.setItem(SESSION_CONTEXT_KEY, JSON.stringify({
+          lastTopic: this.lastTopic,
+          hasUserSentMessage: this.hasUserSentMessage
+        }));
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
 
+    sendGreeting(persist) {
+      const greeting = buildResponsePayload('greeting');
+      const nowIso = new Date().toISOString();
+      this.renderMessage('bot', greeting.reply, greeting, nowIso);
+      this.renderChips(DEFAULT_CHIPS);
+      if (persist) {
+        this.persistMessage('bot', greeting.reply, greeting, nowIso);
+      }
+      this.scrollToBottom();
+    }
+
+    submitUserMessage(text) {
+      const clean = String(text || '').trim();
+      if (!clean || this.isTyping) return;
+
+      this.hasUserSentMessage = true;
+      const userTime = new Date().toISOString();
+      this.renderMessage('user', clean, {}, userTime);
+      this.persistMessage('user', clean, {}, userTime);
+      this.scrollToBottom();
+
+      const typingRow = this.appendTypingIndicator();
+      this.isTyping = true;
+      this.sendBtn.disabled = true;
+
+      window.setTimeout(() => {
+        typingRow.remove();
+        const response = retrieveResponse(clean, { lastTopic: this.lastTopic });
+        if (response.topic) {
+          this.lastTopic = response.topic;
+        }
+        const botTime = new Date().toISOString();
+        this.renderMessage('bot', response.reply, response, botTime);
+        this.persistMessage('bot', response.reply, response, botTime);
+        if (response.chips && response.chips.length > 0) {
+          this.renderChips(response.chips);
+        }
+        this.isTyping = false;
+        this.sendBtn.disabled = false;
+        this.playChime();
+        this.scrollToBottom();
+      }, 360);
+    }
+
+    renderChips(chips) {
+      if (!Array.isArray(chips) || chips.length === 0) return;
+      this.suggestionsEl.innerHTML = '';
+      for (const label of chips) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'buddhi-chip';
+        btn.setAttribute('data-prompt', label);
+        btn.textContent = label;
+        this.suggestionsEl.appendChild(btn);
+      }
+    }
+
+    formatTime(isoString) {
+      const date = isoString ? new Date(isoString) : new Date();
+      if (Number.isNaN(date.getTime())) return '';
+      const hh = String(date.getHours()).padStart(2, '0');
+      const mm = String(date.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    appendTypingIndicator() {
+      const row = document.createElement('div');
+      row.className = 'buddhi-msg-row is-bot';
+      row.setAttribute('aria-label', 'Buddhi is typing');
       row.innerHTML = `
-        <div class="msg-avatar">
-          ${BUDDHI_AVATAR_SVG}
-        </div>
-        <div class="msg-bubble-container">
-          <div class="msg-sender-name">Buddhi · Strategy Advisor</div>
-          <div class="msg-bubble"></div>
-          <div class="msg-meta-row">
-            <span class="msg-time"></span>
-            <button type="button" class="msg-listen-btn" title="Listen to Buddhi">🔊 Listen</button>
-          </div>
+        ${this.monogramMarkup('buddhi-msg-avatar')}
+        <div class="buddhi-typing">
+          <span class="buddhi-typing-dot"></span>
+          <span class="buddhi-typing-dot"></span>
+          <span class="buddhi-typing-dot"></span>
         </div>
       `;
-
-      this.messagesContainer.appendChild(row);
-      const bubble = row.querySelector('.msg-bubble');
-      const timeEl = row.querySelector('.msg-time');
-      const listenBtn = row.querySelector('.msg-listen-btn');
-
-      const now = new Date();
-      timeEl.textContent = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
-
-      listenBtn.addEventListener('click', () => this.speakText(fullText));
-
-      // Fast, smooth typing effect
-      let idx = 0;
-      const speed = fullText.length > 250 ? 4 : 8;
-      const timer = setInterval(() => {
-        idx += 3;
-        if (idx >= fullText.length) {
-          idx = fullText.length;
-          clearInterval(timer);
-          bubble.innerHTML = this.formatMarkdown(fullText);
-          this.appendMetaElements(bubble, meta);
-        } else {
-          bubble.innerHTML = this.formatMarkdown(fullText.substring(0, idx)) + '<span style="border-right: 2px solid var(--accent-strong); margin-left: 2px;"></span>';
-        }
-        this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
-      }, speed);
+      this.messagesEl.appendChild(row);
+      this.scrollToBottom();
+      return row;
     }
 
-    renderMessage(sender, text, meta = {}, scroll = true) {
+    renderMessage(sender, text, meta = {}, timeIso) {
+      const isBot = sender === 'bot';
       const row = document.createElement('div');
-      row.className = `msg-row ${sender}`;
+      row.className = `buddhi-msg-row ${isBot ? 'is-bot' : 'is-user'}`;
 
-      const avatarHtml = sender === 'bot' 
-        ? `<div class="msg-avatar">${BUDDHI_AVATAR_SVG}</div>` 
-        : '';
-
-      const senderTitle = sender === 'bot' ? 'Buddhi · Strategy Advisor' : 'You';
+      const avatarHtml = isBot ? this.monogramMarkup('buddhi-msg-avatar') : '';
+      const bubbleHtml = isBot
+        ? formatMarkdown(text)
+        : `<p>${escapeHtml(text)}</p>`;
 
       row.innerHTML = `
         ${avatarHtml}
-        <div class="msg-bubble-container">
-          <div class="msg-sender-name">${senderTitle}</div>
-          <div class="msg-bubble">${this.formatMarkdown(text)}</div>
-          <div class="msg-meta-row">
-            <span class="msg-time"></span>
-            ${sender === 'bot' ? '<button type="button" class="msg-listen-btn" title="Listen to Buddhi">🔊 Listen</button>' : ''}
+        <div class="buddhi-msg-body">
+          <div class="buddhi-msg-bubble">${bubbleHtml}</div>
+          <div class="buddhi-msg-meta">
+            <span class="buddhi-msg-time">${this.formatTime(timeIso)}</span>
           </div>
         </div>
       `;
 
-      const bubble = row.querySelector('.msg-bubble');
-      const timeEl = row.querySelector('.msg-time');
-      const listenBtn = row.querySelector('.msg-listen-btn');
+      const bubble = row.querySelector('.buddhi-msg-bubble');
+      const metaRow = row.querySelector('.buddhi-msg-meta');
 
-      const now = new Date();
-      timeEl.textContent = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
-
-      if (listenBtn) {
-        listenBtn.addEventListener('click', () => this.speakText(text));
+      if (isBot && 'speechSynthesis' in window) {
+        const listenBtn = document.createElement('button');
+        listenBtn.type = 'button';
+        listenBtn.className = 'buddhi-listen-btn';
+        listenBtn.innerHTML = `${ICONS.listen}<span>Listen</span>`;
+        listenBtn.addEventListener('click', () => this.toggleSpeech(text, listenBtn));
+        metaRow.appendChild(listenBtn);
       }
 
-      if (sender === 'bot') {
-        this.appendMetaElements(bubble, meta);
-      }
-
-      this.messagesContainer.appendChild(row);
-      if (scroll) {
-        this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
-      }
-    }
-
-    appendMetaElements(bubble, meta) {
-      // 1. Jump to in-page section link
-      if (meta.sectionId) {
-        const link = document.createElement('a');
-        link.className = 'jump-section-btn';
-        link.href = `#${meta.sectionId}`;
-        link.innerHTML = `📍 ${meta.sectionLabel || 'Jump to Section on Page'} ↗`;
-        link.addEventListener('click', (e) => {
-          e.preventDefault();
-          const target = document.getElementById(meta.sectionId);
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth' });
-            if (window.innerWidth <= 600) {
-              this.toggleChat(false);
-            }
-          }
-        });
-        bubble.appendChild(link);
-      }
-
-      // 2. Interactive Lead Capture Booking Card
-      if (meta.showBookingForm) {
-        const bookingCard = document.createElement('div');
-        bookingCard.className = 'chat-booking-card';
-        bookingCard.innerHTML = `
-          <div class="booking-card-title">🤝 Schedule ₹501 Strategy Session with Deepak Jain</div>
-          <div class="booking-input-row">
-            <label>Your Name *</label>
-            <input type="text" class="booking-field b-name" placeholder="e.g. Rahul Sharma" required />
-          </div>
-          <div class="booking-input-row">
-            <label>Company / Challenge *</label>
-            <input type="text" class="booking-field b-challenge" placeholder="e.g. Debt Restructuring / Solar Advisory" required />
-          </div>
-          <div class="booking-input-row">
-            <label>Phone / WhatsApp *</label>
-            <input type="tel" class="booking-field b-phone" placeholder="e.g. +91 98765 43210" required />
-          </div>
-          <button type="button" class="booking-submit-btn">Send Details via WhatsApp</button>
-        `;
-
-        const submitBtn = bookingCard.querySelector('.booking-submit-btn');
-        submitBtn.addEventListener('click', () => {
-          const name = bookingCard.querySelector('.b-name').value.trim();
-          const challenge = bookingCard.querySelector('.b-challenge').value.trim();
-          const phone = bookingCard.querySelector('.b-phone').value.trim();
-
-          if (!name || !challenge || !phone) {
-            alert('Please fill in your Name, Challenge, and Phone number.');
-            return;
-          }
-
-          const msg = `Hello Deepak ji, I am ${name}. My company/challenge: ${challenge}. Contact: ${phone}. I would like to schedule the ₹501 consultation session via Buddhi Framework.`;
-          const waUrl = `https://wa.me/918591250348?text=${encodeURIComponent(msg)}`;
-          window.open(waUrl, '_blank');
-
-          bookingCard.innerHTML = `
-            <div style="color:#22c55e; font-weight:700; font-size:0.85rem;">
-              ✅ Details ready! Redirecting to WhatsApp desk...
-            </div>
-            <p style="margin:4px 0 0; font-size:0.78rem; color:var(--text-soft);">
-              Deepak Jain's team will confirm your ₹501 slot shortly.
-            </p>
-          `;
-        });
-
-        bubble.appendChild(bookingCard);
-      }
-
-      // 3. Direct Contact CTAs
-      if (meta.showCTA) {
-        const ctaBox = document.createElement('div');
-        ctaBox.className = 'msg-cta-box';
-        ctaBox.innerHTML = `
-          <div class="cta-title">Direct Contact Channels</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <a href="https://wa.me/918591250348?text=Hello%20Deepak%20ji,%20I%20would%20like%20to%20discuss%20a%20business%20challenge." target="_blank" rel="noopener noreferrer" class="chat-action-btn wa-btn">
-              💬 WhatsApp Desk
-            </a>
-            <a href="mailto:ceo4wisdom@gmail.com?subject=Consulting%20Inquiry%20via%20Buddhi%20Framework" class="chat-action-btn email-btn">
-              ✉️ ceo4wisdom@gmail.com
-            </a>
-          </div>
-        `;
-        bubble.appendChild(ctaBox);
-      }
-    }
-
-    showTyping() {
-      const typing = document.createElement('div');
-      typing.className = 'msg-row bot';
-      typing.innerHTML = `
-        <div class="msg-avatar">${BUDDHI_AVATAR_SVG}</div>
-        <div class="msg-bubble-container">
-          <div class="msg-sender-name">Buddhi · Strategy Advisor</div>
-          <div class="typing-indicator">
-            <div class="typing-dot"></div>
-            <div class="typing-dot"></div>
-            <div class="typing-dot"></div>
-          </div>
-        </div>
-      `;
-      this.messagesContainer.appendChild(typing);
-      this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
-      return typing;
-    }
-
-    formatMarkdown(text) {
-      let html = text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*(.*?)\*/g, '<em>$1</em>')
-        .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-
-      const lines = html.split('\n');
-      let inList = false;
-      let result = [];
-
-      for (let line of lines) {
-        const trimmed = line.trim();
-        if (trimmed.startsWith('- ')) {
-          if (!inList) {
-            result.push('<ul>');
-            inList = true;
-          }
-          result.push(`<li>${trimmed.substring(2)}</li>`);
-        } else {
-          if (inList) {
-            result.push('</ul>');
-            inList = false;
-          }
-          if (trimmed.length > 0) {
-            result.push(`<p style="margin: 0 0 6px 0;">${trimmed}</p>`);
-          }
+      if (isBot) {
+        if (meta.sectionId) {
+          bubble.appendChild(this.createSectionLink(meta.sectionId, meta.sectionLabel));
+        }
+        if (meta.showBookingForm) {
+          bubble.appendChild(this.createBookingCard(meta.prefillChallenge || ''));
+        }
+        if (meta.showCTA) {
+          bubble.appendChild(this.createDirectActions());
         }
       }
-      if (inList) result.push('</ul>');
 
-      return result.join('');
+      this.messagesEl.appendChild(row);
+    }
+
+    createSectionLink(sectionId, label) {
+      const link = document.createElement('a');
+      link.className = 'buddhi-section-link';
+      link.href = `#${sectionId}`;
+      link.innerHTML = `<span>${escapeHtml(label || 'Go to section')}</span>${ICONS.arrowUpRight}`;
+      link.addEventListener('click', (e) => {
+        const target = document.getElementById(sectionId);
+        if (target) {
+          e.preventDefault();
+          const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+          if (window.innerWidth <= 520) {
+            this.close();
+          }
+        }
+      });
+      return link;
+    }
+
+    createDirectActions() {
+      const group = document.createElement('div');
+      group.className = 'buddhi-cta-group';
+
+      const wa = document.createElement('a');
+      wa.className = 'buddhi-action-btn is-primary';
+      wa.href = `${WHATSAPP_BASE}?text=${encodeURIComponent('Hello Deepak ji, I would like to discuss a business challenge.')}`;
+      wa.target = '_blank';
+      wa.rel = 'noopener noreferrer';
+      wa.innerHTML = `${ICONS.message}<span>WhatsApp</span>`;
+
+      const mail = document.createElement('a');
+      mail.className = 'buddhi-action-btn';
+      mail.href = `mailto:${EMAIL_ADDRESS}?subject=${encodeURIComponent('Inquiry via Buddhi')}`;
+      mail.innerHTML = `${ICONS.mail}<span>Email</span>`;
+
+      const cat = document.createElement('a');
+      cat.className = 'buddhi-action-btn';
+      cat.href = CATALOGUE_URL;
+      cat.target = '_blank';
+      cat.rel = 'noopener noreferrer';
+      cat.innerHTML = `<span>Catalogue</span>${ICONS.arrowUpRight}`;
+
+      group.appendChild(wa);
+      group.appendChild(mail);
+      group.appendChild(cat);
+      return group;
+    }
+
+    createBookingCard(prefillChallenge) {
+      const card = document.createElement('div');
+      card.className = 'buddhi-booking-card';
+      const uid = `b-${Math.random().toString(36).slice(2, 8)}`;
+
+      card.innerHTML = `
+        <div class="buddhi-booking-head">
+          <h3 class="buddhi-booking-title">Book initial 1-on-1 session</h3>
+          <p class="buddhi-booking-note">Fee: \u20B9501/- &middot; Sent directly to Deepak Jain\u2019s office</p>
+        </div>
+        <div class="buddhi-field-group">
+          <label for="${uid}-name">Name</label>
+          <input id="${uid}-name" type="text" class="buddhi-field-input" data-field="name" placeholder="Your full name" autocomplete="name" />
+          <span class="buddhi-field-error" data-error="name" hidden></span>
+        </div>
+        <div class="buddhi-field-group">
+          <label for="${uid}-challenge">Challenge</label>
+          <input id="${uid}-challenge" type="text" class="buddhi-field-input" data-field="challenge" placeholder="e.g. Debt restructuring, brand funding, solar" />
+          <span class="buddhi-field-error" data-error="challenge" hidden></span>
+        </div>
+        <div class="buddhi-field-group">
+          <label for="${uid}-phone">Phone or WhatsApp</label>
+          <input id="${uid}-phone" type="tel" class="buddhi-field-input" data-field="phone" placeholder="+91 98765 43210" autocomplete="tel" />
+          <span class="buddhi-field-error" data-error="phone" hidden></span>
+        </div>
+        <button type="button" class="buddhi-booking-primary" data-action="whatsapp">
+          ${ICONS.message}<span>Send on WhatsApp</span>
+        </button>
+        <div class="buddhi-booking-secondary-row">
+          <a class="buddhi-action-btn" data-action="email" href="mailto:${EMAIL_ADDRESS}?subject=${encodeURIComponent('Initial \u20B9501 Session Request')}">
+            ${ICONS.mail}<span>Email instead</span>
+          </a>
+          <button type="button" class="buddhi-action-btn" data-action="copy">
+            ${ICONS.copy}<span>Copy message</span>
+          </button>
+        </div>
+      `;
+
+      const nameInput = card.querySelector('[data-field="name"]');
+      const challengeInput = card.querySelector('[data-field="challenge"]');
+      const phoneInput = card.querySelector('[data-field="phone"]');
+      const nameErr = card.querySelector('[data-error="name"]');
+      const challengeErr = card.querySelector('[data-error="challenge"]');
+      const phoneErr = card.querySelector('[data-error="phone"]');
+      const waBtn = card.querySelector('[data-action="whatsapp"]');
+      const emailLink = card.querySelector('[data-action="email"]');
+      const copyBtn = card.querySelector('[data-action="copy"]');
+
+      if (prefillChallenge) {
+        challengeInput.value = prefillChallenge;
+      }
+
+      const buildDraft = () => {
+        const name = nameInput.value.trim();
+        const challenge = challengeInput.value.trim();
+        const phone = phoneInput.value.trim();
+        const body = `Hello Deepak ji, I am ${name || '[Your Name]'}. My challenge: ${challenge || '[Your Challenge]'}. Phone/WhatsApp: ${phone || '[Your Phone]'}. I would like to book the initial Rs 501/- 1-on-1 session.`;
+        return { name, challenge, phone, body };
+      };
+
+      const syncMailto = () => {
+        const draft = buildDraft();
+        const subject = `Initial \u20B9501 Session Request${draft.name ? ` - ${draft.name}` : ''}`;
+        emailLink.href = `mailto:${EMAIL_ADDRESS}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(draft.body)}`;
+      };
+
+      const clearFieldError = (input, errEl) => {
+        input.classList.remove('is-error');
+        input.removeAttribute('aria-invalid');
+        errEl.hidden = true;
+        errEl.textContent = '';
+      };
+
+      const setFieldError = (input, errEl, message) => {
+        input.classList.add('is-error');
+        input.setAttribute('aria-invalid', 'true');
+        errEl.hidden = false;
+        errEl.textContent = message;
+      };
+
+      const validate = () => {
+        let valid = true;
+        let firstInvalid = null;
+        const { name, challenge, phone } = buildDraft();
+
+        if (name.length < 2) {
+          setFieldError(nameInput, nameErr, 'Enter your name.');
+          valid = false;
+          if (!firstInvalid) firstInvalid = nameInput;
+        } else {
+          clearFieldError(nameInput, nameErr);
+        }
+
+        if (challenge.length < 3) {
+          setFieldError(challengeInput, challengeErr, 'Describe your challenge briefly.');
+          valid = false;
+          if (!firstInvalid) firstInvalid = challengeInput;
+        } else {
+          clearFieldError(challengeInput, challengeErr);
+        }
+
+        const digits = phone.replace(/\D/g, '');
+        if (!phone) {
+          setFieldError(phoneInput, phoneErr, 'Enter your phone or WhatsApp number.');
+          valid = false;
+          if (!firstInvalid) firstInvalid = phoneInput;
+        } else if (digits.length < 7 || digits.length > 15) {
+          setFieldError(phoneInput, phoneErr, 'Enter a valid phone number.');
+          valid = false;
+          if (!firstInvalid) firstInvalid = phoneInput;
+        } else {
+          clearFieldError(phoneInput, phoneErr);
+        }
+
+        if (firstInvalid) firstInvalid.focus();
+        return valid;
+      };
+
+      [
+        [nameInput, nameErr],
+        [challengeInput, challengeErr],
+        [phoneInput, phoneErr]
+      ].forEach(([input, errEl]) => {
+        input.addEventListener('input', () => {
+          clearFieldError(input, errEl);
+          syncMailto();
+        });
+      });
+
+      syncMailto();
+
+      waBtn.addEventListener('click', () => {
+        if (!validate()) return;
+        const draft = buildDraft();
+        const waUrl = `${WHATSAPP_BASE}?text=${encodeURIComponent(draft.body)}`;
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+        const confirm = document.createElement('div');
+        confirm.className = 'buddhi-booking-confirm';
+        confirm.innerHTML = `
+          <div class="buddhi-booking-confirm-title">${ICONS.check}<span>Ready in WhatsApp</span></div>
+          <p>Your inquiry for the \u20B9501/- session opened in a new tab. If it did not open, use the links below.</p>
+          <div class="buddhi-booking-secondary-row">
+            <a class="buddhi-action-btn is-primary" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">${ICONS.message}<span>Open WhatsApp</span></a>
+            <a class="buddhi-action-btn" href="${escapeHtml(emailLink.href)}">${ICONS.mail}<span>Email</span></a>
+          </div>
+        `;
+        card.innerHTML = '';
+        card.appendChild(confirm);
+        this.scrollToBottom();
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        const draft = buildDraft();
+        const ok = await copyText(draft.body);
+        if (ok) {
+          copyBtn.classList.add('is-copied');
+          copyBtn.innerHTML = `${ICONS.check}<span>Copied</span>`;
+          window.setTimeout(() => {
+            copyBtn.classList.remove('is-copied');
+            copyBtn.innerHTML = `${ICONS.copy}<span>Copy message</span>`;
+          }, 2000);
+        }
+      });
+
+      return card;
+    }
+
+    scrollToBottom() {
+      this.messagesEl.scrollTop = this.messagesEl.scrollHeight;
     }
   }
 
-  // Initialize once DOM is ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => new BuddhiChatbot());
-  } else {
-    new BuddhiChatbot();
+  async function copyText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (err) {
+        // Fallback below
+      }
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const copied = document.execCommand('copy');
+      ta.remove();
+      return copied;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  // Export engine for headless Node testing without affecting browser runtime
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      retrieveResponse,
+      normalizeText,
+      stemToken,
+      levenshtein,
+      formatMarkdown,
+      KNOWLEDGE_BASE,
+      DEFAULT_CHIPS,
+      TRIAGE_CHIPS
+    };
+  }
+
+  // Mount widget in browser
+  if (typeof document !== 'undefined') {
+    const start = () => new BuddhiChatbot();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', start);
+    } else {
+      start();
+    }
   }
 })();
