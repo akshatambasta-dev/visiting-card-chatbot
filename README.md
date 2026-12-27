@@ -1,8 +1,22 @@
 # Deepak Jain — Buddhi (Visiting Card & Chatbot)
 
-Digital visiting card for **Deepak Jain** (*Buddhi*) with the interactive **Buddhi** assistant and a Node.js + Nodemailer SMTP contact backend.
+Digital visiting card for **Deepak Jain** (*Buddhi*) with the interactive **Buddhi** assistant and provider-agnostic SMTP email delivery (deployed on **Vercel** with static CDN hosting + Node.js Serverless Functions, plus a matching local Node.js server).
 
-Live site: [visiting-card-chatbot.onrender.com](https://visiting-card-chatbot.onrender.com/)
+---
+
+## Deploy to Vercel (Recommended — Free)
+
+1. Go to [vercel.com/new](https://vercel.com/new) and import `akshatambasta-dev/visiting-card-chatbot`.
+2. Vercel auto-detects `vercel.json` (`outputDirectory: "public"`) and builds `api/contact.js` and `api/health.js` as Node.js Serverless Functions automatically — no build command needed.
+3. In **Project Settings → Environment Variables**, add:
+   - `SMTP_HOST` (e.g. `smtp.gmail.com`)
+   - `SMTP_PORT` (`465`)
+   - `SMTP_SECURE` (`true`)
+   - `SMTP_USER` (your SMTP email)
+   - `SMTP_PASS` (your 16-character Gmail App Password or SMTP key)
+   - `MAIL_FROM` (e.g. `"Deepak Jain Website <your-email@gmail.com>"`)
+   - `MAIL_TO` (`ceo4wisdom@gmail.com`)
+4. Deploy (or redeploy after adding env vars). Check `GET /api/health` to confirm `{"ok":true,"smtpConfigured":true}`.
 
 ---
 
@@ -14,46 +28,16 @@ Requires Node.js 18+.
    ```bash
    npm install
    ```
-2. Copy the environment template and fill in your SMTP credentials:
+2. Copy `.env.example` to `.env` and fill in your SMTP credentials:
    ```bash
    cp .env.example .env
    ```
-   (Example: for Gmail, enable 2-Step Verification and generate a 16-character App Password for `SMTP_PASS`. Any standard SMTP provider works — Brevo, Zoho, Resend SMTP, etc.)
-3. Start the server:
+   > Never commit `.env` — it is already listed in `.gitignore`.
+3. Run the local server:
    ```bash
    npm start
    ```
    Open [http://localhost:3000](http://localhost:3000).
-
-> Never commit `.env` — it is already listed in `.gitignore`.
-
----
-
-## Environment Variables
-
-| Variable | Example | Description |
-| --- | --- | --- |
-| `PORT` | `3000` | Server port (set automatically by Render) |
-| `SMTP_HOST` | `smtp.gmail.com` | SMTP server hostname |
-| `SMTP_PORT` | `465` | SMTP port (`465` for SSL/TLS, `587` for STARTTLS) |
-| `SMTP_SECURE` | `true` | `true` for port `465`, `false` for `587` |
-| `SMTP_USER` | `your-email@gmail.com` | SMTP username |
-| `SMTP_PASS` | `your-app-password` | SMTP password or app password |
-| `MAIL_FROM` | `"Deepak Jain Website <your-email@gmail.com>"` | Sender header |
-| `MAIL_TO` | `ceo4wisdom@gmail.com` | Recipient inbox |
-
----
-
-## Deploying to Render
-
-Because SMTP requires a server runtime, deploy this repository as a **Render Web Service** (`env: node`, see `render.yaml`):
-
-- **Build command:** `npm install`
-- **Start command:** `npm start`
-- Add `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, and `MAIL_TO` under **Environment** in the Render dashboard.
-- Health check endpoint: `GET /api/health` (returns `{ "ok": true, "smtpConfigured": true|false }`).
-
-> If your existing Render service was originally created as a **Static Site**, create a new **Web Service** pointing at this repo (or deploy via `render.yaml` Blueprint) so `/api/contact` runs on Node.js.
 
 ---
 
@@ -61,15 +45,22 @@ Because SMTP requires a server runtime, deploy this repository as a **Render Web
 
 ```text
 visiting-card-chatbot/
-├── server.js        # Static allowlist server + POST /api/contact (SMTP) & GET /api/health
-├── index.html       # Editorial visiting card with inline inquiry form
-├── styles.css       # Shared design tokens and responsive layout
-├── chatbot.css      # Buddhi drawer styles
-├── chatbot.js       # Client-side retrieval engine, triage, WhatsApp & SMTP booking card
-├── assets/images/   # Real client portraits and press clipping
-├── .env.example     # Safe environment variable template
-├── render.yaml      # Render Node Web Service config
-└── package.json     # Dependencies (nodemailer, dotenv) and scripts
+├── api/
+│   ├── contact.js       # Vercel Function: POST /api/contact (SMTP)
+│   └── health.js        # Vercel Function: GET /api/health
+├── lib/
+│   └── mailer.js        # Shared SMTP mailer, validation, honeypot, rate limiter
+├── public/
+│   ├── index.html       # Editorial visiting card with inline inquiry form
+│   ├── styles.css       # Shared design tokens and responsive layout
+│   ├── chatbot.css      # Buddhi drawer styles
+│   ├── chatbot.js       # Retrieval engine, triage, WhatsApp & SMTP booking card
+│   └── assets/images/   # Real client portraits and press clipping
+├── server.js            # Local Node.js server reusing lib/mailer.js
+├── vercel.json          # Vercel config (outputDirectory + security headers)
+├── .env.example         # Safe environment variable template
+├── render.yaml          # Legacy Render Node Web Service blueprint
+└── package.json         # Dependencies (nodemailer, dotenv) and scripts
 ```
 
 ---
