@@ -1633,6 +1633,25 @@
         this.scrollToBottom();
       });
 
+      const getChatSummary = () => {
+        try {
+          const raw = sessionStorage.getItem(SESSION_HISTORY_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(list) || !list.length) return '';
+          return list
+            .slice(-6)
+            .map((item) => {
+              const who = item.sender === 'user' ? 'Visitor' : 'Buddhi';
+              const clean = String(item.text || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim().slice(0, 260);
+              return `${who}: ${clean}`;
+            })
+            .join('\n')
+            .slice(0, 2000);
+        } catch {
+          return '';
+        }
+      };
+
       sendEmailBtn.addEventListener('click', async () => {
         if (!validate()) return;
         const draft = buildDraft();
@@ -1652,16 +1671,24 @@
               phone: draft.phone,
               challenge: draft.challenge,
               website: draft.website,
+              chatSummary: getChatSummary(),
               source: 'buddhi-chatbot'
             })
           });
           const payload = await res.json().catch(() => ({}));
           if (res.ok && payload.ok) {
+            const refTag = payload.refCode ? ` (${escapeHtml(payload.refCode)})` : '';
+            const title = payload.emailed ? 'Email sent' : 'Inquiry saved';
+            const detail = payload.savedToCrm && payload.emailed
+              ? `Saved to CRM and emailed to Deepak Jain\u2019s office${refTag}.`
+              : payload.savedToCrm
+                ? `Saved to Deepak Jain\u2019s inquiry log${refTag}.`
+                : `Your inquiry for the \u20B9501/- session has been sent to Deepak Jain\u2019s office${refTag}.`;
             const confirm = document.createElement('div');
             confirm.className = 'buddhi-booking-confirm';
             confirm.innerHTML = `
-              <div class="buddhi-booking-confirm-title">${ICONS.check}<span>Email sent</span></div>
-              <p>Your inquiry for the \u20B9501/- session has been sent to Deepak Jain\u2019s office.</p>
+              <div class="buddhi-booking-confirm-title">${ICONS.check}<span>${title}</span></div>
+              <p>${detail}</p>
               <div class="buddhi-booking-secondary-row">
                 <a class="buddhi-action-btn" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">${ICONS.message}<span>Also message on WhatsApp</span></a>
               </div>

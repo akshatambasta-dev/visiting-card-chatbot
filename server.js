@@ -11,22 +11,30 @@ const {
   readJsonBody,
   processContactRequest
 } = require('./lib/mailer');
+const { getCrmConfig, handleCrmAction } = require('./lib/crm');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const PORT = Number(process.env.PORT) || 3000;
+const MAX_CRM_BODY_BYTES = 32 * 1024;
 
 const STATIC_ALLOWLIST = new Map([
   ['/', 'index.html'],
   ['/index.html', 'index.html'],
   ['/styles.css', 'styles.css'],
   ['/chatbot.css', 'chatbot.css'],
-  ['/chatbot.js', 'chatbot.js']
+  ['/chatbot.js', 'chatbot.js'],
+  ['/admin', 'admin.html'],
+  ['/admin.html', 'admin.html'],
+  ['/crm.css', 'crm.css'],
+  ['/crm.js', 'crm.js'],
+  ['/robots.txt', 'robots.txt']
 ]);
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.png': 'image/png',
@@ -35,14 +43,20 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon'
 };
 
-function setSecurityHeaders(res) {
+function setSecurityHeaders(res, isPrivate = false) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  if (isPrivate) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  }
 }
 
 function sendJson(res, statusCode, payload) {
-  setSecurityHeaders(res);
-  res.writeHead(statusCode, { 'Content-Type': 'application/json; charset=utf-8' });
+  setSecurityHeaders(res, true);
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store'
+  });
   res.end(JSON.stringify(payload));
 }
 
@@ -68,6 +82,29 @@ async function handleContactPost(req, res) {
   sendJson(res, result.status, result.payload);
 }
 
+async function handleCrmPost(req, res) {
+  const contentType = String(req.headers['content-type'] || '').toLowerCase();
+  if (!contentType.includes('application/json')) {
+    sendJson(res, 415, { ok: false, error: 'Expected application/json content type.' });
+    return;
+  }
+
+  let body;
+  try {
+    body = await readJsonBody(req, MAX_CRM_BODY_BYTES);
+  } catch (err) {
+    sendJson(res, (err && err.statusCode) || 400, {
+      ok: false,
+      error: (err && err.message) || 'Invalid JSON.'
+    });
+    return;
+  }
+
+  const headerKey = req.headers['x-crm-admin-key'] || '';
+  const result = await handleCrmAction(body, headerKey);
+  sendJson(res, result.status, result.payload);
+}
+
 function resolveStaticFile(pathname) {
   if (STATIC_ALLOWLIST.has(pathname)) {
     return path.join(PUBLIC_DIR, STATIC_ALLOWLIST.get(pathname));
@@ -89,8 +126,9 @@ function resolveStaticFile(pathname) {
 
 function serveStatic(pathname, res) {
   const filePath = resolveStaticFile(pathname);
+  const isAdminPath = pathname === '/admin' || pathname === '/admin.html';
   if (!filePath) {
-    setSecurityHeaders(res);
+    setSecurityHeaders(res, isAdminPath);
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not found');
     return;
@@ -98,7 +136,7 @@ function serveStatic(pathname, res) {
 
   fs.readFile(filePath, (err, data) => {
     if (err) {
-      setSecurityHeaders(res);
+      setSecurityHeaders(res, isAdminPath);
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('Not found');
       return;
@@ -108,7 +146,7 @@ function serveStatic(pathname, res) {
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
     const isImage = ext === '.jpg' || ext === '.jpeg' || ext === '.png' || ext === '.webp' || ext === '.svg';
 
-    setSecurityHeaders(res);
+    setSecurityHeaders(res, isAdminPath);
     res.writeHead(200, {
       'Content-Type': contentType,
       'Cache-Control': isImage ? 'public, max-age=86400' : 'no-cache'
@@ -129,8 +167,13 @@ function handleRequest(req, res) {
   }
 
   if (pathname === '/api/health' && req.method === 'GET') {
-    const cfg = getSmtpConfig();
-    sendJson(res, 200, { ok: true, smtpConfigured: cfg.configured });
+    const smtpCfg = getSmtpConfig();
+    const crmCfg = getCrmConfig();
+    sendJson(res, 200, {
+      ok: true,
+      smtpConfigured: smtpCfg.configured,
+      crmConfigured: crmCfg.configured
+    });
     return;
   }
 
@@ -139,7 +182,12 @@ function handleRequest(req, res) {
     return;
   }
 
-  if (pathname === '/api/contact' || pathname === '/api/health') {
+  if (pathname === '/api/crm' && req.method === 'POST') {
+    handleCrmPost(req, res);
+    return;
+  }
+
+  if (pathname === '/api/contact' || pathname === '/api/health' || pathname === '/api/crm') {
     sendJson(res, 405, { ok: false, error: 'Method not allowed.' });
     return;
   }
@@ -158,8 +206,9 @@ const server = http.createServer(handleRequest);
 
 if (require.main === module) {
   server.listen(PORT, () => {
-    const cfg = getSmtpConfig();
-    console.log(`Server running on http://localhost:${PORT} (SMTP configured: ${cfg.configured})`);
+    const smtpCfg = getSmtpConfig();
+    const crmCfg = getCrmConfig();
+    console.log(`Server running on http://localhost:${PORT} (SMTP: ${smtpCfg.configured}, CRM: ${crmCfg.configured})`);
   });
 }
 

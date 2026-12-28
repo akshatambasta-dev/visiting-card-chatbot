@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Deepak Jain — Buddhi">
 <meta property="og:description" content="Practical business advice, built on 40 years of running companies.">
-<meta property="og:url" content="https://visiting-card-chatbot.onrender.com/">
+<meta property="og:url" content="https://visiting-card-chatbot.vercel.app/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Deepak Jain — Buddhi">
 <meta name="twitter:description" content="Practical business advice across finance, marketing, solar, and AI systems.">
@@ -37,7 +37,7 @@
     "alternateName": "Buddhi",
     "jobTitle": "Strategic Management Consultant & Author"
   },
-  "url": "https://visiting-card-chatbot.onrender.com/",
+  "url": "https://visiting-card-chatbot.vercel.app/",
   "priceRange": "₹501",
   "telephone": "+918591250348",
   "email": "ceo4wisdom@gmail.com",
@@ -486,10 +486,16 @@
             <input id="inq-website" name="website" type="text" tabindex="-1" autocomplete="off">
           </div>
 
-          <div class="inquiry-field">
-            <label for="inq-name">Name</label>
-            <input id="inq-name" name="name" type="text" placeholder="Your full name" autocomplete="name" required>
-            <span class="inquiry-error" data-error="name" hidden></span>
+          <div class="inquiry-row">
+            <div class="inquiry-field">
+              <label for="inq-name">Name</label>
+              <input id="inq-name" name="name" type="text" placeholder="Your full name" autocomplete="name" required>
+              <span class="inquiry-error" data-error="name" hidden></span>
+            </div>
+            <div class="inquiry-field">
+              <label for="inq-company">Company (optional)</label>
+              <input id="inq-company" name="company" type="text" placeholder="Organization name" autocomplete="organization">
+            </div>
           </div>
 
           <div class="inquiry-row">
@@ -600,7 +606,7 @@
       'TITLE:Strategic Management Consultant & Author',
       'TEL;TYPE=CELL,VOICE:+918591250348',
       'EMAIL;TYPE=INTERNET:ceo4wisdom@gmail.com',
-      'URL:https://visiting-card-chatbot.onrender.com/',
+      'URL:https://visiting-card-chatbot.vercel.app/',
       'ADR;TYPE=WORK:;;Mumbai;;;India',
       'NOTE:Initial 1-on-1 strategy session: INR 501. Catalogue: https://wa.me/c/918591250348',
       'END:VCARD'
@@ -634,6 +640,7 @@
   var inquiryForm = document.getElementById('contact-inquiry-form');
   if (inquiryForm) {
     var nameInput = document.getElementById('inq-name');
+    var companyInput = document.getElementById('inq-company');
     var emailInput = document.getElementById('inq-email');
     var phoneInput = document.getElementById('inq-phone');
     var challengeInput = document.getElementById('inq-challenge');
@@ -687,6 +694,7 @@
       if (statusEl) statusEl.hidden = true;
 
       var name = nameInput.value.trim();
+      var company = companyInput ? companyInput.value.trim() : '';
       var email = emailInput.value.trim();
       var phone = phoneInput.value.trim();
       var challenge = challengeInput.value.trim();
@@ -737,6 +745,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             name: name,
+            company: company,
             email: email,
             phone: phone,
             challenge: challenge,
@@ -747,7 +756,8 @@
         var payload = await res.json().catch(function () { return {}; });
         if (res.ok && payload.ok) {
           inquiryForm.reset();
-          showStatus('success', "Sent to Deepak Jain's office. We will respond shortly.");
+          var successText = payload.message || (payload.refCode ? "Received (" + payload.refCode + "). Sent to Deepak Jain's office." : "Sent to Deepak Jain's office. We will respond shortly.");
+          showStatus('success', successText);
         } else if (res.status === 400 && payload.field && payload.error) {
           var targetKey = payload.field === 'contact' ? 'email' : payload.field;
           var targetInput = inquiryForm.querySelector('[name="' + targetKey + '"]');
